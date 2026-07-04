@@ -1,0 +1,80 @@
+﻿<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MotorWorks Login</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;min-height:100%;background:#111827;font-family:Arial,sans-serif}
+body{display:flex;justify-content:center;align-items:flex-start;padding-top:10px}
+.phone{position:relative;width:375px;height:667px;background:#fff;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.45)}
+.login-stage{position:absolute;inset:0;background:#e8edf2;overflow:hidden}
+.login-image{position:absolute;left:50%;top:50%;width:100%;height:100%;object-fit:cover;transform:translate(-50%,-50%);user-select:none;pointer-events:none;display:block}
+.loginf-image{position:absolute;left:0%;top:0;width:100%;height:100%;object-fit:contain;user-select:none;pointer-events:none;display:block}
+.hotspot-layer{position:absolute;left:0;top:0;width:100%;height:100%;z-index:2}
+.login-input{position:absolute;border:0;outline:none;background:rgba(255,255,255,.92);color:#07152d;font-size:clamp(11px,3.3vw,16px);font-weight:700;font-family:Arial,sans-serif;padding:0 8px;text-align:center;border-radius:3px;z-index:3}
+.login-input::placeholder{color:#5f6b7a;font-weight:700}
+#loginId{left:25%;top:35%;width:60%;height:8%}
+#password{left:25%;top:48.5%;width:60%;height:7%}
+.login-button{position:absolute;left:42%;top:70%;width:15%;height:11.1399%;border:0;background:transparent;cursor:pointer;z-index:4}
+.register-link{position:absolute;left:70%;bottom:12.5%;transform:translateX(-50%);color:#0b66ff;font-size:13px;font-weight:800;text-decoration:none;z-index:5;background:rgba(232,237,242,.72);padding:3px 6px;border-radius:5px}
+body.debug .login-input{outline:2px solid rgba(255,0,0,.85);background:rgba(255,255,255,.55)}
+body.debug .login-button{outline:2px solid rgba(0,180,0,.9);background:rgba(0,255,0,.12)}
+@media(max-width:380px){body{padding-top:0}.phone{transform-origin:top center;transform:scale(calc(100vw / 375))}}
+</style>
+</head>
+<body>
+<div class="phone">
+<main class="login-stage">
+<img class="loginf-image" src="images/login_cards_m.png" onerror="this.src='images/login_cards_reference.png'" alt="MotorWorks Login">
+<div class="hotspot-layer">
+<input id="loginId" class="login-input" type="text" placeholder="LOGIN ID" autocomplete="username">
+<input id="password" class="login-input" type="password" placeholder="PASSWORD" autocomplete="current-password">
+<button id="loginBtn" class="login-button" type="button" aria-label="Login"></button>
+<a class="register-link" href="register.html">Register Now</a>
+</div>
+</main>
+</div>
+<script src="mw_local_app.js"></script>
+<script>
+async function doLogin(){
+  const loginId=document.getElementById("loginId").value.trim();
+  const password=document.getElementById("password").value.trim();
+  if(!loginId){alert("Enter contact number or email.");document.getElementById("loginId").focus();return;}
+  if(!password){alert("Enter password.");document.getElementById("password").focus();return;}
+  let matchedUser = null;
+  if(window.MWApp && MWApp.lookupUserByLoginId){
+    matchedUser = await MWApp.lookupUserByLoginId(loginId);
+  }
+  if(!matchedUser){
+    alert("Account not found on server. Please register first.");
+    return;
+  }
+  const savedPassword = String(matchedUser.PasswordHash || matchedUser.passwordHash || matchedUser.password || "");
+  if(savedPassword !== password){
+    alert("Invalid password.");
+    document.getElementById("password").focus();
+    return;
+  }
+  const garageId = String(matchedUser.GarageId || matchedUser.garageId || matchedUser.UserId || matchedUser.userId || "").trim().toUpperCase();
+  if(!garageId){
+    alert("Account is missing Garage ID. Please register again.");
+    return;
+  }
+  localStorage.setItem("mw_login_id",loginId);
+  localStorage.setItem("mw_logged_in","YES");
+  localStorage.setItem("mw_current_garage_id", garageId);
+  if(window.MWApp && MWApp.setCurrentGarageId){
+    MWApp.setCurrentGarageId(garageId);
+  }
+  if(window.MWApp && MWApp.refreshGarageCacheFromServer){
+    try{
+      await MWApp.refreshGarageCacheFromServer({ garageId: garageId, loginId: loginId });
+    }catch(_err){}
+  }
+  window.location.href="index.html";
+}
+document.getElementById("loginBtn").addEventListener("click",doLogin);
+document.getElementById("password").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin();});
+document.getElementById("loginId").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("password").focus();});
+if(new URLSearchParams(window.location.search).get("debug")==="1")document.body.classList.add("debug");
+</script></body></html>

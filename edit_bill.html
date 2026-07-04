@@ -1,0 +1,317 @@
+﻿<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Bill</title><style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;min-height:100%;background:#111827;font-family:Arial,sans-serif}
+body{display:flex;justify-content:center;align-items:flex-start;padding-top:10px}
+.phone{position:relative;width:375px;height:667px;background:#fff;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.45)}
+.header{position:absolute;left:0;top:0;width:375px;height:67px;background:linear-gradient(135deg,#001b3a,#001026);color:#fff;z-index:10}
+.menu{position:absolute;left:16px;top:20px;color:#fff;font-size:30px;text-decoration:none}.title{position:absolute;left:94px;top:20px;width:187px;text-align:center;font-size:19px;font-weight:800}.logo{position:absolute;right:14px;top:8px;width:56px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}.logo span{display:block;font-size:8px;font-weight:500;margin-top:2px}
+.logout{position:absolute;left:14px;top:8px;width:75px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logout span{display:block;font-size:12px;font-weight:500;margin-top:2px}
+.content{position:absolute;left:0;top:67px;width:375px;height:500px;background:#fff;overflow:hidden}
+.footer{position:absolute;left:0;top:567px;width:375px;height:100px;background:linear-gradient(135deg,#001b3a,#001026);display:flex;z-index:10}
+.nav-item{width:75px;height:100px;color:#fff;text-decoration:none;text-align:center;padding-top:16px;font-size:12px}.nav-icon{display:block;font-size:27px;line-height:30px;margin-bottom:6px}.nav-item.active{color:#23a734}
+.top-fixed{position:absolute;left:0;top:0;width:375px;background:#fff;z-index:5;padding:10px 12px 8px;border-bottom:1px solid #e5e7eb}
+.topbar{display:grid;grid-template-columns:78px 1fr 78px;align-items:center;gap:8px;margin-bottom:6px}
+.bill-title{text-align:center;color:#07152d;font-size:21px;font-weight:900;letter-spacing:.4px;line-height:38px}
+.btn{border:0;border-radius:7px;background:#16842a;color:#fff;font-weight:800;cursor:pointer;height:38px;padding:0 10px;font-size:14px}
+.btn.secondary{background:#0b1730}.btn:disabled{background:#9ca3af;color:#eef2f7;cursor:not-allowed;box-shadow:none;opacity:.7}
+.scroll-area{position:absolute;left:0;right:0;top:64px;bottom:78px;overflow-y:auto;padding:8px 12px;background:#fff}
+.bottom-fixed{position:absolute;left:0;bottom:0;width:375px;background:#fff;z-index:5;padding:8px 12px;border-top:1px solid #e5e7eb}
+.total-line{display:grid;grid-template-columns:1fr 1fr;gap:8px}.box{border:1px solid #d1d5db;border-radius:7px;padding:8px;background:#f9fafb}
+.label{font-size:11px;color:#6b7280;font-weight:700}.value{font-size:15px;color:#07152d;font-weight:900}
+table{width:100%;border-collapse:collapse;font-size:13px}th{background:#06152d;color:#fff;text-align:left;padding:8px 6px;position:sticky;top:0;z-index:2}td{border:1px solid #d1d5db;padding:7px 6px;color:#07152d}td.num,th.num{text-align:center;width:35px}td.amount,th.amount{width:90px}td.del,th.del{text-align:center;width:44px}.amount-input{width:72px;height:30px;border:1px solid #c8cdd6;border-radius:6px;padding:0 6px}.amount-input:disabled{background:#f3f4f6;color:#6b7280;cursor:not-allowed}.delete-btn{border:0;background:#fee2e2;color:#991b1b;border-radius:7px;font-weight:900;height:28px;width:28px;cursor:pointer}.delete-btn:disabled{background:#e5e7eb;color:#9ca3af;cursor:not-allowed}
+@media(max-width:380px){body{padding-top:0}.phone{transform-origin:top center;transform:scale(calc(100vw / 375))}}
+</style></head><body><div class="phone">
+<header class="header">
+  <a href="#" class="logout" onclick="logout(); return false;">
+    ⓘ
+    <span>Logout</span>
+</a>
+  <div class="title">MotorWorks</div>
+  <a href="index.html" class="logo">MW<span>MotorWorks</span></a>
+</header>
+<main class="content">
+<section class="top-fixed"><div class="topbar"><button id="addItemBtn" class="btn secondary" onclick="window.location.href='billing_service_selection.html' + window.location.search">+ Add</button><div class="bill-title">BILL</div><button id="saveBillBtn" class="btn" onclick="saveBill()">Save</button></div></section>
+<section class="scroll-area"><table><thead><tr><th class="num">#</th><th>Item / Service</th><th class="amount">Amount</th><th class="del">Del</th></tr></thead><tbody id="billRows"></tbody></table></section>
+<section class="bottom-fixed"><div class="total-line"><div class="box"><div class="label">Items</div><div class="value" id="itemCount">0</div></div><div class="box"><div class="label">Total</div><div class="value" id="billTotal">₹0</div></div></div></section>
+</main>
+<footer class="footer">
+  <a class="nav-item active" href="index.html"><span class="nav-icon">⌂</span>Home</a>
+  <a class="nav-item" href="create_vehicle_search.html"><span class="nav-icon">⊞</span>Create</a>
+  <a class="nav-item" href="job_cards.html"><span class="nav-icon">▤</span>Jobs</a>
+  <a class="nav-item" href="bills.html"><span class="nav-icon">₹</span>Bills</a>
+  <a class="nav-item" href="dashboard.html"><span class="nav-icon">▥</span>Dashboard</a>
+</footer>
+</div>
+<script src="mw_local_app.js"></script>
+<script>
+const billParams = new URLSearchParams(window.location.search);
+let items = [];
+let urlSelectedItems = [];
+const MECHANIC_CHARGE_KEY = "MECHANIC_CHARGES";
+const BILLING_CATEGORY_KEYS = new Set([
+  "SERVICING",
+  "ENGINE",
+  "FUEL_EXHAUST",
+  "COOLING_SYSTEM",
+  "GEARBOX_TRANSMISSION",
+  "CLUTCH",
+  "BRAKES",
+  "STEERING",
+  "SUSPENSION",
+  "WHEELS_TYRES",
+  "AC_HEATING",
+  "ELECTRICAL_BATTERY",
+  "LIGHTS",
+  "BODY_EXTERIOR",
+  "INTERIOR",
+  "GLASS_WIPERS",
+  "DIAGNOSTICS"
+]);
+
+function normalizeBillItem(item){
+  if(!item) return null;
+  if(typeof item === "string"){
+    const value = String(item || "").trim().replace(/\s+/g, "_").toUpperCase();
+    if(!value) return null;
+    return {category:value, label:value.replace(/_/g, " "), value:value, amount:""};
+  }
+  const value = String(item.value || item.category || item.label || item.title || item.Value || item.Category || item.Label || "").trim().replace(/\s+/g, "_").toUpperCase();
+  if(!value) return null;
+  const label = item.label || item.Label || item.title || item.Title || value.replace(/_/g, " ");
+  return {
+    category: value,
+    label: label,
+    value: value,
+    amount: item.amount || item.Amount || ""
+  };
+}
+function normalizeBillItems(list){
+  const seen = new Set();
+  return (Array.isArray(list) ? list : []).map(function(item){
+    return normalizeBillItem(item);
+  }).filter(function(item){
+    if(!item) return false;
+    const key = String(item.category || "").trim().toUpperCase() + "|" + String(item.value || "").trim().toUpperCase();
+    if(seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+function isMechanicChargeItem(item){
+  const key = String((item && (item.category || item.value || item.label)) || "").trim().replace(/\s+/g, "_").toUpperCase();
+  return key === MECHANIC_CHARGE_KEY;
+}
+function makeMechanicChargeItem(amount){
+  return {
+    category: MECHANIC_CHARGE_KEY,
+    label: "Mechanic Charges",
+    value: MECHANIC_CHARGE_KEY,
+    amount: amount ? String(amount) : ""
+  };
+}
+function ensureMechanicChargeRow(list, fallbackAmount){
+  const rows = normalizeBillItems(Array.isArray(list) ? list : []).filter(function(item){
+    return !isMechanicChargeItem(item);
+  });
+  const existingMechanic = Array.isArray(list) ? list.find(isMechanicChargeItem) : null;
+  rows.push(makeMechanicChargeItem(existingMechanic ? existingMechanic.amount : fallbackAmount));
+  return rows;
+}
+
+function isRealBillingItem(item){
+  const key = String((item && (item.value || item.category || item.label || "")) || "")
+    .trim()
+    .replace(/\s+/g, "_")
+    .replace(/-+/g, "_")
+    .toUpperCase();
+  if(!key) return false;
+  if(key === MECHANIC_CHARGE_KEY) return true;
+  return Array.from(BILLING_CATEGORY_KEYS).some(function(categoryKey){
+    return key.indexOf(categoryKey + "_") === 0;
+  });
+}
+
+function sanitizeBillingItems(list){
+  return normalizeBillItems(list).filter(function(item){
+    return isRealBillingItem(item) || isMechanicChargeItem(item);
+  });
+}
+try{
+  urlSelectedItems = JSON.parse(billParams.get("selectedItems") || "[]");
+  if(!Array.isArray(urlSelectedItems)) urlSelectedItems = [];
+}catch(_err){
+  urlSelectedItems = [];
+}
+const selectionConfirmed = billParams.get("selectionConfirmed") === "1";
+const userSelectedItems = sanitizeBillingItems(urlSelectedItems);
+items = selectionConfirmed ? ensureMechanicChargeRow(userSelectedItems, "") : [];
+const hasUrlSelection = selectionConfirmed && userSelectedItems.length > 0;
+let existingBill = null;
+const existingBillNumber = billParams.get("billNumber") || "";
+const existingJobCardId = billParams.get("jobCardId") || "";
+let lockedBill = false;
+let activeJob = null;
+let loadedBillContext = null;
+
+if(existingBillNumber && window.MWApp && MWApp.lookupBillByNumber){
+  MWApp.lookupBillByNumber(existingBillNumber).then(function(found){
+    if(found){
+      existingBill = found;
+      loadedBillContext = found;
+      lockedBill = !!existingBill.paymentReceived;
+      if(!hasUrlSelection && Array.isArray(found.items)) items = ensureMechanicChargeRow(sanitizeBillingItems(found.items), found.mechanicCharges || found.MechanicCharges || "");
+      if((!existingJobCardId || !existingJobCardId.trim()) && found.jobCardId && window.MWApp && MWApp.lookupJobCardById){
+        MWApp.lookupJobCardById(found.jobCardId).then(function(jobFound){
+          if(jobFound){
+            activeJob = jobFound;
+            renderRows();
+          }
+        });
+      }
+      renderRows();
+    }
+  });
+}
+if(existingJobCardId && window.MWApp && MWApp.lookupJobCardById){
+  MWApp.lookupJobCardById(existingJobCardId).then(function(found){
+    if(found){
+      activeJob = found;
+      if((!items || items.length === 0) && Array.isArray(found.services) && !hasUrlSelection){
+        items = ensureMechanicChargeRow(sanitizeBillingItems(found.services), "");
+      }
+      renderRows();
+    }
+  });
+}
+if(!existingJobCardId && existingBillNumber && window.MWApp && MWApp.lookupBillByNumber){
+  MWApp.lookupBillByNumber(existingBillNumber).then(function(found){
+    if(found && found.jobCardId && !activeJob && window.MWApp && MWApp.lookupJobCardById){
+      MWApp.lookupJobCardById(found.jobCardId).then(function(jobFound){
+        if(jobFound){
+          activeJob = jobFound;
+          renderRows();
+        }
+      });
+    }
+  });
+}
+
+function itemLabel(item){
+  return item && (item.label || item.Label || item.title || item.Title || String(item.value || item.category || item.Value || item.Category || "").replace(/_/g, " ") || "");
+}
+
+function renderRows(){
+  const tbody = document.getElementById("billRows");
+  tbody.innerHTML = "";
+  if(items.length === 0){
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No billing items selected</td></tr>';
+  }else{
+    items.forEach(function(item,index){
+      const tr = document.createElement("tr");
+      const mechanicRow = isMechanicChargeItem(item);
+      tr.innerHTML =
+        '<td class="num">'+(index+1)+'</td>' +
+        '<td>'+itemLabel(item)+'</td>' +
+        '<td class="amount"><input class="amount-input" type="number" value="'+(item.amount || '')+'" oninput="setAmount('+index+', this.value)"></td>' +
+        '<td class="del">'+(mechanicRow ? '&nbsp;' : '<button class="delete-btn" onclick="deleteItem('+index+')">x</button>')+'</td>';
+      tbody.appendChild(tr);
+    });
+  }
+  if(lockedBill){
+    tbody.querySelectorAll(".amount-input,.delete-btn").forEach(function(el){ el.disabled = true; });
+  }
+  updateTotal();
+}
+
+function setAmount(index,value){
+  if(lockedBill) return;
+  items[index].amount = value;
+  const params = new URLSearchParams(window.location.search);
+  params.set("selectedItems", JSON.stringify(normalizeBillItems(items.filter(function(item){
+    return !isMechanicChargeItem(item);
+  }))));
+  history.replaceState(null, "", "?" + params.toString());
+  updateTotal();
+}
+
+function deleteItem(index){
+  if(lockedBill) return;
+  if(isMechanicChargeItem(items[index])) return;
+  items.splice(index,1);
+  items = ensureMechanicChargeRow(items);
+  const params = new URLSearchParams(window.location.search);
+  params.set("selectedItems", JSON.stringify(normalizeBillItems(items.filter(function(item){
+    return !isMechanicChargeItem(item);
+  }))));
+  history.replaceState(null, "", "?" + params.toString());
+  renderRows();
+}
+
+function updateTotal(){
+  let total = 0;
+  items.forEach(function(item){ total += Number(item.amount || 0); });
+  document.getElementById("itemCount").textContent = items.length;
+  document.getElementById("billTotal").textContent = "₹" + total.toLocaleString("en-IN");
+}
+
+function saveBill(){
+  if(lockedBill){
+    alert("This bill is locked because payment has already been completed.");
+    return;
+  }
+  if(items.length===0){
+    alert("Select at least one billing item.");
+    window.location.href="bills.html";
+    return;
+  }
+  const billableItems = items.filter(function(item){ return !isMechanicChargeItem(item) && isRealBillingItem(item); });
+  if(billableItems.length === 0){
+    alert("Select at least one billing item.");
+    return;
+  }
+  const total = items.reduce(function(sum,item){ return sum + Number(item.amount || 0); }, 0);
+  const existing = existingBill || {};
+  const v = (activeJob && activeJob.vehicleInfo) || (existing.vehicleInfo || {});
+  const mechanicChargeValue = Number((items.find(isMechanicChargeItem) && items.find(isMechanicChargeItem).amount) || 0);
+  const bill = Object.assign({}, existing, {
+    billNumber: existing.billNumber || ("BILL-" + new Date().toISOString().slice(0,10).replaceAll("-","") + "-" + String(Date.now()).slice(-3)),
+    billDate: existing.billDate || existing.BillDate || new Date().toLocaleDateString("en-IN"),
+    jobCardId: (activeJob && activeJob.jobCardId) || (existing.jobCardId || ""),
+    vehicleInfo: v,
+    vehicleNumber: v.vehicleNumber || (existing.vehicleNumber || ""),
+    items: sanitizeBillingItems(items),
+    total: total,
+    amount: total,
+    mechanicCharges: mechanicChargeValue,
+    paymentReceived: existing ? !!existing.paymentReceived : false,
+    payments: existing.payments || []
+  });
+
+  if(window.MWApp && MWApp.saveBill){
+    MWApp.saveBill(bill);
+  }
+  if(activeJob && activeJob.jobCardId && window.MWApp && MWApp.saveJobCard){
+    activeJob.billGenerated = true;
+    activeJob.billNumber = bill.billNumber;
+    MWApp.saveJobCard(activeJob);
+  }
+
+  window.location.href = "view_bill.html?billNumber=" + encodeURIComponent(bill.billNumber);
+}
+
+if(lockedBill){
+  const addBtn=document.getElementById("addItemBtn");
+  const saveBtn=document.getElementById("saveBillBtn");
+  if(addBtn) addBtn.disabled = true;
+  if(saveBtn) saveBtn.disabled = true;
+}
+
+items = ensureMechanicChargeRow(items, existingBill && (existingBill.mechanicCharges || existingBill.MechanicCharges || ""));
+renderRows();
+</script></body></html>
+
+
+

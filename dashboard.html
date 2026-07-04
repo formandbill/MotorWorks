@@ -1,0 +1,221 @@
+﻿<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MotorWorks Dashboard</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;min-height:100%;background:#111827;font-family:Arial,sans-serif}
+body{display:flex;justify-content:center;align-items:flex-start;padding-top:10px}
+.phone{position:relative;width:375px;height:667px;background:#fff;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.45)}
+.header{position:absolute;left:0;top:0;width:375px;height:67px;background:linear-gradient(135deg,#001b3a,#001026);color:#fff;z-index:20}
+.title{position:absolute;left:94px;top:22px;width:187px;text-align:center;font-size:18px;font-weight:900}
+.logo{position:absolute;right:14px;top:8px;width:56px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logo span{display:block;font-size:8px;font-weight:500;margin-top:2px}
+.logout{position:absolute;left:12px;top:8px;width:78px;height:52px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(255,255,255,.06);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;z-index:30;font-size:19px}
+.logout span{margin-top:2px;font-size:10px;font-weight:700;line-height:1}
+.content{position:absolute;left:0;top:67px;width:375px;height:500px;background:#f8fafc;overflow:hidden}
+.page-head{height:46px;background:#fff;border-bottom:1px solid #e5e7eb;padding:9px 12px}
+.page-title{font-size:23px;color:#07152d;font-weight:900;line-height:28px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 10px;background:#fff;border-bottom:1px solid #e5e7eb}
+.filter-field{height:36px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#07152d;font-size:12px;font-weight:800;padding:0 9px;outline:none}
+.filter-field::placeholder{color:#64748b;font-weight:700}
+.dashboard-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;height:376px}
+.metric-card{background:#fff;border:1px solid #d7dee8;border-radius:11px;padding:10px 9px;box-shadow:0 4px 10px rgba(15,23,42,.05);min-height:84px;display:flex;flex-direction:column;justify-content:center}
+.metric-label{color:#526174;font-size:12px;font-weight:900;line-height:15px;text-align:center}
+.metric-value{color:#07152d;font-size:25px;font-weight:900;line-height:30px;text-align:center;margin-top:6px}
+.metric-value.money{font-size:22px}
+.metric-card.pending{border-color:#f59e0b}
+.metric-card.received{border-color:#22c55e}
+.footer{position:absolute;left:0;top:567px;width:375px;height:100px;background:linear-gradient(135deg,#001b3a,#001026);display:flex;z-index:20}
+.nav-item{width:75px;height:100px;color:#fff;text-decoration:none;text-align:center;padding-top:16px;font-size:12px}
+.nav-icon{display:block;font-size:27px;line-height:30px;margin-bottom:6px}
+.nav-item.active{color:#23a734}
+@media(max-width:380px){body{padding-top:0}.phone{transform-origin:top center;transform:scale(calc(100vw / 375))}}
+</style>
+</head>
+<body>
+<div class="phone">
+<header class="header">
+  <a href="#" class="logout" onclick="logout(); return false;">
+    ⓘ
+    <span>Logout</span>
+</a>
+  <div class="title">MotorWorks</div>
+  <a href="index.html" class="logo">MW<span>MotorWorks</span></a>
+</header>
+<main class="content">
+
+<section class="filters">
+
+    <input id="fromDate" class="filter-field" type="date" title="From Date">
+
+    <input id="toDate" class="filter-field" type="date" title="To Date">
+
+</section>
+
+<section class="filters" style="padding-top:0">
+
+    <select id="vehicleFilter" class="filter-field">
+      <option value="">All vehicles</option>
+    </select>
+
+</section>
+<section class="dashboard-grid">
+<div class="metric-card"><div class="metric-label">Total Job Cards</div><div class="metric-value" id="totalJobs">0</div></div>
+<div class="metric-card"><div class="metric-label">Active Jobs</div><div class="metric-value" id="activeJobs">0</div></div>
+<div class="metric-card"><div class="metric-label">Completed Jobs</div><div class="metric-value" id="completedJobs">0</div></div>
+<div class="metric-card"><div class="metric-label">Bills Generated</div><div class="metric-value" id="billsGenerated">0</div></div>
+<div class="metric-card pending"><div class="metric-label">Pending Amount</div><div class="metric-value money" id="pendingAmount">₹0</div></div>
+<div class="metric-card received"><div class="metric-label">Payment Received</div><div class="metric-value money" id="paymentReceived">₹0</div></div>
+</section>
+</main>
+<footer class="footer">
+  <a class="nav-item active" href="index.html"><span class="nav-icon">⌂</span>Home</a>
+  <a class="nav-item" href="create_vehicle_search.html"><span class="nav-icon">⊞</span>Create</a>
+  <a class="nav-item" href="job_cards.html"><span class="nav-icon">▤</span>Jobs</a>
+  <a class="nav-item" href="bills.html"><span class="nav-icon">₹</span>Bills</a>
+  <a class="nav-item" href="dashboard.html"><span class="nav-icon">▥</span>Dashboard</a>
+</footer>
+</div>
+<script src="mw_local_app.js"></script>
+<script>
+if(localStorage.getItem("mw_logged_in") !== "YES"){
+  /* Enable after final login integration:*/
+  window.location.replace("login.html");
+  
+}
+function logout(){
+  if(!confirm("Are you sure you want to logout?")) return;
+  localStorage.removeItem("mw_logged_in");
+  localStorage.removeItem("mw_login_id");
+  localStorage.removeItem("mw_active_job_for_bill");
+  localStorage.removeItem("mw_vehicle_info");
+  localStorage.removeItem("mw_job_card");
+  localStorage.removeItem("mw_bill_draft");
+  localStorage.removeItem("mw_active_bill_for_payment");
+  localStorage.removeItem("mw_feeder_summary");
+  localStorage.removeItem("mw_current_garage_id");
+  window.location.replace("login.html");
+}
+function parseDate(value){return value ? String(value).replaceAll("/","-") : "";}
+function formatMoney(value){return "₹" + Number(value || 0).toLocaleString("en-IN");}
+function normalizeJob(job){
+  return window.MWApp && MWApp.normalizeJobCardRecord ? MWApp.normalizeJobCardRecord(job || {}) : (job || {});
+}
+function normalizeBill(bill){
+  return window.MWApp && MWApp.normalizeBillRecord ? MWApp.normalizeBillRecord(bill || {}) : (bill || {});
+}
+async function getJobCards(){
+  if(window.MWApp && MWApp.refreshGarageCacheFromServer){
+    await MWApp.refreshGarageCacheFromServer({
+      garageId: MWApp.getCurrentGarageId && MWApp.getCurrentGarageId() || "",
+      loginId: MWApp.getLoginId && MWApp.getLoginId() || ""
+    });
+  }
+  return window.MWApp && MWApp.getJobCards ? MWApp.getJobCards() : [];
+}
+async function getBills(){
+  if(window.MWApp && MWApp.refreshGarageCacheFromServer){
+    await MWApp.refreshGarageCacheFromServer({
+      garageId: MWApp.getCurrentGarageId && MWApp.getCurrentGarageId() || "",
+      loginId: MWApp.getLoginId && MWApp.getLoginId() || ""
+    });
+  }
+  return window.MWApp && MWApp.getBills ? MWApp.getBills() : [];
+}
+function getBillAmount(bill){return Number(bill.amount || bill.total || 0);}
+function isTrueValue(value){
+  if(value === true || value === false) return value;
+  return ["TRUE","YES","Y","1"].includes(String(value || "").trim().toUpperCase());
+}
+function getReceivedAmount(bill){
+  if(bill.payments && bill.payments.length){
+    return bill.payments.reduce(function(sum,p){return sum + Number(p.amount || 0);},0);
+  }
+  return bill.paymentReceived ? getBillAmount(bill) : 0;
+}
+function filterJobs(jobs){
+  const fromDate = document.getElementById("fromDate").value;
+  const toDate = document.getElementById("toDate").value;
+  const vehicle = document.getElementById("vehicleFilter").value.trim().toLowerCase();
+  return jobs.filter(function(job){
+    job = normalizeJob(job);
+    const v = job.vehicleInfo || {};
+    const jobVehicle = String(v.vehicleNumber || job.vehicleNumber || "").toLowerCase();
+    const jobDate = parseDate(job.jobDate);
+    const vehicleOk = !vehicle || jobVehicle.includes(vehicle);
+    let dateOk = true;
+    if(fromDate && jobDate < fromDate) dateOk = false;
+    if(toDate && jobDate > toDate) dateOk = false;
+    return vehicleOk && dateOk;
+  });
+}
+function filterBills(bills){
+  const fromDate = document.getElementById("fromDate").value;
+  const toDate = document.getElementById("toDate").value;
+  const vehicle = document.getElementById("vehicleFilter").value.trim().toLowerCase();
+  return bills.filter(function(bill){
+    bill = normalizeBill(bill);
+    const billVehicle = String(bill.vehicleNumber || "").toLowerCase();
+    const billDate = parseDate(bill.billDate);
+    const vehicleOk = !vehicle || billVehicle.includes(vehicle);
+    let dateOk = true;
+    if(fromDate && billDate < fromDate) dateOk = false;
+    if(toDate && billDate > toDate) dateOk = false;
+    return vehicleOk && dateOk;
+  });
+}
+async function renderDashboard(){
+  const fetchedJobs = (await getJobCards()).map(normalizeJob);
+  const fetchedBills = (await getBills()).map(normalizeBill);
+  console.info("[MotorWorks] dashboard jobs fetched:", fetchedJobs.length, fetchedJobs);
+  console.info("[MotorWorks] dashboard bills fetched:", fetchedBills.length, fetchedBills);
+  const jobs = filterJobs(fetchedJobs);
+  const bills = filterBills(fetchedBills);
+  console.info("[MotorWorks] dashboard jobs after filter:", jobs.length);
+  console.info("[MotorWorks] dashboard bills after filter:", bills.length);
+  const totalJobs = jobs.length;
+  const activeJobs = jobs.filter(function(job){return !isTrueValue(job.billGenerated);}).length;
+  const completedJobs = jobs.filter(function(job){return isTrueValue(job.billGenerated);}).length;
+  let pendingAmount = 0;
+  let paymentReceived = 0;
+  bills.forEach(function(bill){
+    const amount = getBillAmount(bill);
+    const received = getReceivedAmount(bill);
+    paymentReceived += received;
+    pendingAmount += Math.max(amount - received, 0);
+  });
+  document.getElementById("totalJobs").textContent = totalJobs;
+  document.getElementById("activeJobs").textContent = activeJobs;
+  document.getElementById("completedJobs").textContent = completedJobs;
+  document.getElementById("billsGenerated").textContent = bills.length;
+  document.getElementById("pendingAmount").textContent = formatMoney(pendingAmount);
+  document.getElementById("paymentReceived").textContent = formatMoney(paymentReceived);
+
+  const vehicleFilter = document.getElementById("vehicleFilter");
+  const currentValue = vehicleFilter.value;
+  const vehicles = Array.from(new Set(
+    jobs.map(function(job){
+      const v = job.vehicleInfo || {};
+      return String(v.vehicleNumber || job.vehicleNumber || "").trim();
+    }).concat(bills.map(function(bill){
+      const v = bill.vehicleInfo || {};
+      return String(bill.vehicleNumber || v.vehicleNumber || "").trim();
+    })).filter(Boolean)
+  )).sort(function(a, b){
+    return a.localeCompare(b);
+  });
+  vehicleFilter.innerHTML = '<option value="">All vehicles</option>' + vehicles.map(function(number){
+    return '<option value="' + number.replace(/"/g, '&quot;') + '">' + number + '</option>';
+  }).join("");
+  vehicleFilter.value = vehicles.indexOf(currentValue) >= 0 ? currentValue : "";
+}
+document.getElementById("fromDate").addEventListener("change", renderDashboard);
+document.getElementById("toDate").addEventListener("change", renderDashboard);
+document.getElementById("vehicleFilter").addEventListener("change", renderDashboard);
+renderDashboard();
+</script></body></html>
+
+
+
+

@@ -1,0 +1,218 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ELECTRICAL &amp; BATTERY Billing</title><style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;min-height:100%;background:#111827;font-family:Arial,sans-serif}
+body{display:flex;justify-content:center;align-items:flex-start;padding-top:10px}
+.phone{position:relative;width:375px;height:667px;background:#fff;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.45)}
+.header{position:absolute;left:0;top:0;width:375px;height:67px;background:linear-gradient(135deg,#001b3a,#001026);color:#fff;z-index:20}
+.menu{position:absolute;left:16px;top:18px;color:#fff;font-size:30px;text-decoration:none}
+.title{position:absolute;left:94px;top:20px;width:187px;text-align:center;font-size:19px;font-weight:800}
+.logo{position:absolute;right:14px;top:8px;width:56px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logo span{display:block;font-size:8px;font-weight:500;margin-top:2px}
+.logout{position:absolute;left:14px;top:8px;width:75px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logout span{display:block;font-size:12px;font-weight:500;margin-top:2px}
+.sub-header{position:absolute;left:0;top:67px;width:375px;height:38px;background:#fff;border-bottom:1px solid #e5e7eb;z-index:20}
+.sub-title{position:absolute;left:0;top:8px;width:375px;text-align:center;color:#07152d;font-size:18px;font-weight:900;letter-spacing:.3px}
+.done{position:absolute;right:12px;top:7px;height:25px;border:0;background:transparent;color:#0b66ff;font-weight:900;font-size:16px;cursor:pointer}
+.scroll-container{position:absolute;left:0;top:105px;width:375px;height:462px;overflow-y:auto;overflow-x:hidden;background:#fff;z-index:5}
+.cards-layer{position:relative;width:375px}
+.cards-image{position:absolute;left:0;top:0;width:375px;z-index:1;user-select:none;pointer-events:none;display:block}
+.overlay{position:absolute;left:0;top:0;width:375px;z-index:2}
+.sub-card,.service-card{position:absolute;border:3px solid transparent;border-radius:9px;background:transparent;cursor:pointer;text-decoration:none;display:block}
+.sub-card.selected{border-color:#16842a;background:rgba(0,0,0,.06)}
+.sub-card.selected::after{content:"\2713";position:absolute;right:-8px;top:-8px;width:28px;height:28px;border-radius:50%;background:#16842a;color:#fff;font-size:19px;font-weight:bold;text-align:center;line-height:28px}
+.footer{position:absolute;left:0;top:567px;width:375px;height:100px;background:linear-gradient(135deg,#001b3a,#001026);display:flex;z-index:20}
+.nav-item{width:75px;height:100px;color:#fff;text-decoration:none;text-align:center;padding-top:16px;font-size:12px}
+.nav-icon{display:block;font-size:27px;line-height:30px;margin-bottom:6px}
+.nav-item.active{color:#23a734}
+@media(max-width:380px){body{padding-top:0}.phone{transform-origin:top center;transform:scale(calc(100vw / 375))}}
+</style></head>
+<body><div class="phone">
+<header class="header">
+  <a href="#" class="logout" onclick="logout(); return false;">
+    ⓘ
+    <span>Logout</span>
+</a>
+  <div class="title">MotorWorks</div>
+  <a href="index.html" class="logo">MW<span>MotorWorks</span></a>
+</header>
+<section class="sub-header"><div class="sub-title">ELECTRICAL &amp; BATTERY</div><button class="done" onclick="doneSelection()">DONE</button></section>
+<main class="scroll-container"><div class="cards-layer" style="height:750px"><img class="cards-image" style="height:750px" src="images/electrical_battery_cards.png" alt="ELECTRICAL &amp; BATTERY Billing Cards"><div class="overlay" id="overlay" style="height:750px"></div></div></main>
+
+<footer class="footer">
+  <a class="nav-item active" href="index.html"><span class="nav-icon">⌂</span>Home</a>
+  <a class="nav-item" href="create_vehicle_search.html"><span class="nav-icon">⊞</span>Create</a>
+  <a class="nav-item" href="job_cards.html"><span class="nav-icon">▤</span>Jobs</a>
+  <a class="nav-item" href="bills.html"><span class="nav-icon">₹</span>Bills</a>
+  <a class="nav-item" href="dashboard.html"><span class="nav-icon">▥</span>Dashboard</a>
+</footer>
+
+</div>
+<script src="mw_local_app.js"></script>
+<script>
+const categoryKey="electrical_battery";
+const items=[{"value": "battery", "label": "Battery"}, {"value": "alternator", "label": "Alternator"}, {"value": "starter_motor", "label": "Starter Motor"}, {"value": "wiring", "label": "Wiring"}, {"value": "fuse_relay", "label": "Fuse/Relay"}, {"value": "charging_system", "label": "Charging System"}, {"value": "horn", "label": "Horn"}, {"value": "sensors", "label": "Sensors"}, {"value": "ecu_scan", "label": "ECU Scan"}, {"value": "power_window", "label": "Power Window"}, {"value": "central_locking", "label": "Central Locking"}, {"value": "battery_terminals_and_cables", "label": "Battery Terminals & Cables"}, {"value": "ground_straps", "label": "Ground Straps"}, {"value": "key_and_remote_system", "label": "Key & Remote System"}, {"value": "instrument_cluster", "label": "Instrument Cluster"}, {"value": "parking_sensors", "label": "Parking Sensors"}];
+const positions=[{"left": 5, "top": 5, "width": 119, "height": 131}, {"left": 129, "top": 5, "width": 118, "height": 131}, {"left": 252, "top": 5, "width": 117, "height": 131}, {"left": 5, "top": 140, "width": 119, "height": 126}, {"left": 129, "top": 140, "width": 118, "height": 126}, {"left": 252, "top": 140, "width": 117, "height": 126}, {"left": 5, "top": 271, "width": 118, "height": 125}, {"left": 129, "top": 271, "width": 118, "height": 125}, {"left": 252, "top": 271, "width": 117, "height": 125}, {"left": 5, "top": 400, "width": 118, "height": 128}, {"left": 129, "top": 400, "width": 118, "height": 128}, {"left": 252, "top": 400, "width": 117, "height": 128}, {"left": 5, "top": 533, "width": 118, "height": 114}, {"left": 129, "top": 533, "width": 118, "height": 114}, {"left": 252, "top": 533, "width": 117, "height": 114}, {"left": 5, "top": 651, "width": 118, "height": 88}];
+let selected=[];
+function normalizeValue(value){
+  return String(value || "").trim();
+}
+function normalizeCategoryKey(value){
+  return String(value || "")
+    .trim()
+    .replace(/\s+/g, "_")
+    .replace(/-+/g, "_")
+    .toLowerCase();
+}
+function fullValue(v){
+  return categoryKey + "_" + normalizeValue(v).replace(/\s+/g, "_").toLowerCase();
+}
+function createSelectedLookup(){
+  const map = new Map();
+  items.forEach(function(item){
+    const labelKey = normalizeValue(item.label || "").toLowerCase();
+    const valueKey = normalizeValue(item.value || "").toLowerCase();
+    const full = fullValue(item.value || item.label || "");
+    if(labelKey) map.set(labelKey, full);
+    if(valueKey) map.set(valueKey, full);
+  });
+  return map;
+}
+const selectedLookup = createSelectedLookup();
+function normalizeSelectedEntry(entry){
+  if(!entry) return null;
+  if(typeof entry === "string"){
+    const raw = normalizeValue(entry);
+    if(!raw) return null;
+    return {category:categoryKey,label:raw.replace(/_/g, " "),value:normalizeStoredValue(raw),amount:""};
+  }
+  const rawLabel = normalizeValue(entry.label || entry.Label || entry.title || entry.Title || "");
+  const rawValue = normalizeValue(entry.value || entry.Value || "");
+  const sourceCategory = normalizeCategoryKey(entry.category || entry.Category || categoryKey);
+  if(sourceCategory !== categoryKey){
+    return {
+      category: sourceCategory,
+      label: rawLabel || rawValue.replace(/_/g, " "),
+      value: rawValue || rawLabel,
+      amount: entry.amount || entry.Amount || ""
+    };
+  }
+  const currentValue = selectedLookup.get(rawLabel.toLowerCase()) || selectedLookup.get(rawValue.toLowerCase()) || normalizeStoredValue(rawValue || rawLabel);
+  if(!currentValue) return null;
+  return {
+    category: categoryKey,
+    label: rawLabel || rawValue.replace(/_/g, " "),
+    value: currentValue,
+    amount: entry.amount || entry.Amount || ""
+  };
+}
+function normalizeSelectedItems(list){
+  return (Array.isArray(list) ? list : []).map(normalizeSelectedEntry).filter(Boolean);
+}
+function getSelectedItems(){
+  try{
+    return JSON.parse(getSafeParams().get("selectedItems") || "[]");
+  }catch(_err){
+    return [];
+  }
+}
+function getCurrentPageSelectedItems(){
+  return normalizeSelectedItems(getSelectedItems()).filter(function(item){
+    return normalizeCategoryKey(item.category || item.value || item.label || item.Category || item.Value || item.Label || "") === categoryKey;
+  });
+}
+function mergeSelectedItemsFromUrl(){
+  const existing = normalizeSelectedItems(getSelectedItems()).filter(function(item){
+    return normalizeCategoryKey(item.category || item.value || item.label || item.Category || item.Value || item.Label || "") !== categoryKey;
+  });
+  const current = normalizeSelectedItems(selected).filter(function(item){
+    return normalizeCategoryKey(item.category || item.value || item.label || item.Category || item.Value || item.Label || "") === categoryKey;
+  });
+  return existing.concat(current);
+}function normalizeStoredValue(value){
+  const raw = normalizeValue(value).toLowerCase();
+  if(!raw) return "";
+  return raw.indexOf(categoryKey + "_") === 0 ? raw : fullValue(raw);
+}
+function getSafeParams(){
+  const href = String(window.location.href || "");
+  const firstQuery = href.indexOf("?") >= 0 ? href.slice(href.indexOf("?") + 1) : "";
+  const safeQuery = firstQuery.split("?")[0];
+  return new URLSearchParams(safeQuery);
+}
+try{ selected=getCurrentPageSelectedItems(); }catch(_err){ selected=[]; }
+selected = normalizeSelectedItems(selected);
+function exists(v){
+  const key = normalizeStoredValue(v);
+  return selected.some(function(x){
+    return normalizeValue(x && x.value ? x.value : "").toLowerCase() === key;
+  });
+}
+function save(){const params=getSafeParams(); params.set("selectedItems", JSON.stringify(mergeSelectedItemsFromUrl())); try{ history.replaceState(null, "", "?" + params.toString()); }catch(_err){} }
+const overlay=document.getElementById("overlay");
+positions.forEach((pos,index)=>{
+  const item=items[index]; if(!item) return;
+  const value=fullValue(item.value);
+  const card=document.createElement("div");
+  card.className="sub-card";
+  card.dataset.value=value;
+  card.dataset.label=item.label;
+  card.style.left=pos.left+"px";
+  card.style.top=pos.top+"px";
+  card.style.width=pos.width+"px";
+  card.style.height=pos.height+"px";
+  if(exists(value)) card.classList.add("selected");
+  card.addEventListener("click",()=>{
+    card.classList.toggle("selected");
+    if(card.classList.contains("selected")){
+      if(!exists(value)) selected.push({category:categoryKey,label:item.label,value:value,amount:""});
+    }else{ selected=selected.filter(x=>x.value!==value); }
+    save();
+  });
+  overlay.appendChild(card);
+});
+function doneSelection(){try{save();}catch(_err){} const params=getSafeParams(); params.set("selectionConfirmed","1"); window.location.href="billing_service_selection.html?"+params.toString();}
+window.doneSelection = doneSelection;
+function bindDoneButton(){
+  var doneButton = document.querySelector(".done");
+  if(doneButton){
+    doneButton.onclick = function(e){
+      if(e){ e.preventDefault(); }
+      doneSelection();
+    };
+  }
+}
+if(document.readyState === "loading"){
+  document.addEventListener("DOMContentLoaded", bindDoneButton);
+}else{
+  bindDoneButton();
+}
+</script></body></html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

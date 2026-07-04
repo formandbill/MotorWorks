@@ -1,0 +1,186 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Create Service Selection</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;min-height:100%;background:#111827;font-family:Arial,sans-serif}
+body{display:flex;justify-content:center;align-items:flex-start;padding-top:10px}
+.phone{position:relative;width:375px;height:667px;background:#fff;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.45)}
+
+.header{position:absolute;left:0;top:0;width:375px;height:67px;background:linear-gradient(135deg,#001b3a,#001026);color:#fff;z-index:20}
+.menu{position:absolute;left:16px;top:18px;color:#fff;font-size:30px;text-decoration:none}
+.title{position:absolute;left:94px;top:20px;width:187px;text-align:center;font-size:19px;font-weight:800}
+.logo{position:absolute;right:14px;top:8px;width:56px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logo span{display:block;font-size:8px;font-weight:500;margin-top:2px}
+.logout{position:absolute;left:14px;top:8px;width:75px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logout span{display:block;font-size:12px;font-weight:500;margin-top:2px}
+
+.sub-header{position:absolute;left:0;top:67px;width:375px;height:38px;background:#fff;border-bottom:1px solid #e5e7eb;z-index:20}
+.sub-title{position:absolute;left:0;top:8px;width:375px;text-align:center;color:#07152d;font-size:18px;font-weight:900;letter-spacing:.3px}
+.page-heading{margin: 10px 0 7px 0;text-align: center; color: #06152f;font-size: 21px;font-weight: 600;letter-spacing: .2px}
+.prev-btn{position:absolute;top:7px;height:25px;left:12px;color:#16842a;border:0;background:transparent;font-weight:900;font-size:16px;cursor:pointer}
+.next-btn{position:absolute;top:7px;height:25px;border:0;background:transparent;font-weight:900;font-size:16px;cursor:pointer}
+.next-btn{right:12px;color:#0b66ff}
+
+.scroll-container{position:absolute;left:0;top:105px;width:375px;height:462px;overflow-y:auto;overflow-x:hidden;background:#fff;z-index:5}
+.cards-layer{position:relative;width:375px;height:562px}
+.cards-image{position:absolute;left:0;top:0;width:375px;height:562px;z-index:1;user-select:none;pointer-events:none;display:block}
+.overlay{position:absolute;left:0;top:0;width:375px;height:562px;z-index:2}
+
+.service-card{position:absolute;border:3px solid transparent;border-radius:9px;background:transparent;cursor:pointer;text-decoration:none;display:block}
+.service-card.selected{border-color:#16842a;background:rgba(0,0,0,.06)}
+.service-card.selected::after{content:"✓";position:absolute;right:-8px;top:-8px;width:28px;height:28px;border-radius:50%;background:#16842a;color:#fff;font-size:19px;font-weight:bold;text-align:center;line-height:28px}
+
+body.debug .service-card{background:rgba(0,150,255,.12);outline:2px solid rgba(0,150,255,.65)}
+
+.footer{position:absolute;left:0;top:567px;width:375px;height:100px;background:linear-gradient(135deg,#001b3a,#001026);display:flex;z-index:20}
+.nav-item{width:75px;height:100px;color:#fff;text-decoration:none;text-align:center;padding-top:16px;font-size:12px}
+.nav-icon{display:block;font-size:27px;line-height:30px;margin-bottom:6px}
+.nav-item.active{color:#23a734}
+
+@media(max-width:380px){body{padding-top:0}.phone{transform-origin:top center;transform:scale(calc(100vw / 375))}}
+</style>
+</head>
+
+<body>
+<div class="phone">
+
+<header class="header">
+  <a href="#" class="logout" onclick="logout(); return false;">
+    ⓘ
+    <span>Logout</span>
+</a>
+  <div class="title">MotorWorks</div>
+  <a href="index.html" class="logo">MW<span>MotorWorks</span></a>
+</header>
+
+<section class="sub-header">
+  <button class="prev-btn" type="button" onclick="goPrevious()">PREV</button>
+  <div class="page-heading">SERVICE CATEGORY</div>
+  <button class="next-btn" type="button" onclick="goNext()">NEXT</button>
+</section>
+
+<main class="scroll-container">
+  <div class="cards-layer">
+    <img class="cards-image" src="images/service_categories_card.png" alt="Service Categories">
+    <div class="overlay" id="overlay"></div>
+  </div>
+</main>
+
+<footer class="footer">
+  <a class="nav-item active" href="index.html"><span class="nav-icon">⌂</span>Home</a>
+  <a class="nav-item" href="create_vehicle_search.html"><span class="nav-icon">⊞</span>Create</a>
+  <a class="nav-item" href="job_cards.html"><span class="nav-icon">▤</span>Jobs</a>
+  <a class="nav-item" href="bills.html"><span class="nav-icon">₹</span>Bills</a>
+  <a class="nav-item" href="dashboard.html"><span class="nav-icon">▥</span>Dashboard</a>
+</footer>
+
+</div>
+
+<script src="mw_local_app.js"></script>
+<script>
+const serviceCards = [
+  {title:"General Servicing", left:12, top:5, width:114, height:85},
+  {title:"Engine", left:131, top:5, width:113, height:85},
+  {title:"Fuel Exhaust", left:249, top:5, width:114, height:85},
+
+  {title:"Cooling System", left:12, top:94, width:114, height:86},
+  {title:"Gearbox Transmission", left:131, top:94, width:113, height:86},
+  {title:"Clutch", left:249, top:94, width:114, height:86},
+
+  {title:"Brakes", left:12, top:186, width:114, height:86},
+  {title:"Steering", left:131, top:186, width:113, height:86},
+  {title:"Suspension", left:249, top:186, width:114, height:86},
+
+  {title:"Wheels Tyres", left:12, top:277, width:114, height:85},
+  {title:"AC Heating", left:131, top:277, width:113, height:85},
+  {title:"Electrical Battery", left:249, top:277, width:114, height:85},
+
+  {title:"Lights", left:12, top:367, width:114, height:82},
+  {title:"Body Exterior", left:131, top:367, width:113, height:82},
+  {title:"Interior", left:249, top:367, width:114, height:82},
+
+  {title:"Glass Wipers", left:12, top:455, width:114, height:84},
+  {title:"Diagnostics", left:131, top:455, width:113, height:84}
+];
+
+const vehicleParams = new URLSearchParams(window.location.search);
+let selectedServices = [];
+function serviceKeyFromTitle(title){
+  return String(title || "").trim().replace(/\s+/g, "_").toUpperCase();
+}
+function titleFromServiceValue(value){
+  return String(value || "").replace(/_/g, " ").trim();
+}
+try{
+  selectedServices = JSON.parse(vehicleParams.get("selectedServices") || "[]");
+  if(!Array.isArray(selectedServices)) selectedServices = [];
+}catch(_err){
+  selectedServices = [];
+}
+selectedServices = selectedServices.map(function(service){
+  if(service && typeof service === "object"){
+    return serviceKeyFromTitle(service.value || service.category || service.label || service.title || "");
+  }
+  return serviceKeyFromTitle(service);
+}).filter(function(value){ return !!value; });
+
+const overlay = document.getElementById("overlay");
+
+serviceCards.forEach(function(item){
+  const itemKey = serviceKeyFromTitle(item.title);
+  const card = document.createElement("div");
+  card.className = "service-card";
+  card.dataset.title = item.title;
+  card.dataset.key = itemKey;
+  card.title = item.title;
+
+  card.style.left = item.left + "px";
+  card.style.top = item.top + "px";
+  card.style.width = item.width + "px";
+  card.style.height = item.height + "px";
+
+  if(selectedServices.includes(itemKey)){
+    card.classList.add("selected");
+  }
+
+  card.addEventListener("click", function(){
+    card.classList.toggle("selected");
+
+    if(card.classList.contains("selected")){
+      if(!selectedServices.includes(itemKey)){
+        selectedServices.push(itemKey);
+      }
+    }else{
+      selectedServices = selectedServices.filter(function(x){
+        return x !== itemKey;
+      });
+    }
+  });
+
+  overlay.appendChild(card);
+});
+
+function goPrevious(){
+  const params = new URLSearchParams(window.location.search);
+  const vehicleNumber = params.get("vehicleNumber") || "";
+  window.location.href = "create_vehicle_info.html?vehicleNumber=" + encodeURIComponent(vehicleNumber);
+}
+
+function goNext(){
+  const params = new URLSearchParams(window.location.search);
+  params.set("selectedServices", JSON.stringify(selectedServices));
+  window.location.href = "edit_jobcard.html?" + params.toString();
+}
+
+if(new URLSearchParams(window.location.search).get("debug") === "1"){
+  document.body.classList.add("debug");
+}
+</script></body>
+</html>
+
+
+

@@ -1,0 +1,349 @@
+﻿<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Billing Service Selection</title><style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;min-height:100%;background:#111827;font-family:Arial,sans-serif}
+body{display:flex;justify-content:center;align-items:flex-start;padding-top:10px}
+.phone{position:relative;width:375px;height:667px;background:#fff;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.45)}
+.header{position:absolute;left:0;top:0;width:375px;height:67px;background:linear-gradient(135deg,#001b3a,#001026);color:#fff;z-index:20}
+.menu{position:absolute;left:16px;top:18px;color:#fff;font-size:30px;text-decoration:none}
+.title{position:absolute;left:94px;top:20px;width:187px;text-align:center;font-size:19px;font-weight:800}
+.logo{position:absolute;right:14px;top:8px;width:56px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logo span{display:block;font-size:8px;font-weight:500;margin-top:2px}
+.logout{position:absolute;left:14px;top:8px;width:75px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logout span{display:block;font-size:12px;font-weight:500;margin-top:2px}
+.sub-header{position:absolute;left:0;top:67px;width:375px;height:38px;background:#fff;border-bottom:1px solid #e5e7eb;z-index:20}
+.sub-title{position:absolute;left:0;top:8px;width:375px;text-align:center;color:#07152d;font-size:18px;font-weight:900;letter-spacing:.3px}
+.done{position:absolute;right:12px;top:7px;height:25px;border:0;background:transparent;color:#0b66ff;font-weight:900;font-size:16px;cursor:pointer}
+.scroll-container{position:absolute;left:0;top:105px;width:375px;height:462px;overflow-y:auto;overflow-x:hidden;background:#fff;z-index:5}
+.cards-layer{position:relative;width:375px}
+.cards-image{position:absolute;left:0;top:0;width:375px;z-index:1;user-select:none;pointer-events:none;display:block}
+.overlay{position:absolute;left:0;top:0;width:375px;z-index:2}
+.sub-card,.service-card{position:absolute;border:3px solid transparent;border-radius:9px;background:transparent;cursor:pointer;text-decoration:none;display:block}
+.sub-card.selected{border-color:#16842a;background:rgba(0,0,0,.06)}
+.sub-card.selected::after{content:"✓";position:absolute;right:-8px;top:-8px;width:28px;height:28px;border-radius:50%;background:#16842a;color:#fff;font-size:19px;font-weight:bold;text-align:center;line-height:28px}
+.service-card.pending-job{border-color:#f59e0b;background:rgba(245,158,11,.08)}
+.service-card.selected{border-color:#16842a;background:rgba(22,132,42,.08)}
+.service-card.selected::after{content:"✓";position:absolute;right:-8px;top:-8px;width:28px;height:28px;border-radius:50%;background:#16842a;color:#fff;font-size:19px;font-weight:bold;text-align:center;line-height:28px}
+.footer{position:absolute;left:0;top:567px;width:375px;height:100px;background:linear-gradient(135deg,#001b3a,#001026);display:flex;z-index:20}
+.nav-item{width:75px;height:100px;color:#fff;text-decoration:none;text-align:center;padding-top:16px;font-size:12px}
+.nav-icon{display:block;font-size:27px;line-height:30px;margin-bottom:6px}
+.nav-item.active{color:#23a734}
+@media(max-width:380px){body{padding-top:0}.phone{transform-origin:top center;transform:scale(calc(100vw / 375))}}
+</style></head><body><div class="phone">
+<header class="header">
+  <a href="#" class="logout" onclick="logout(); return false;">
+    ⓘ
+    <span>Logout</span>
+</a>
+  <div class="title">MotorWorks</div>
+  <a href="index.html" class="logo">MW<span>MotorWorks</span></a>
+</header>
+<section class="sub-header"><div class="sub-title">BILLING CATEGORY</div><button class="done" onclick="goNext()">NEXT</button></section>
+<main class="scroll-container"><div class="cards-layer" style="height:562px"><img class="cards-image" style="height:562px" src="images/billing_categories.png" alt="Billing Categories"><div class="overlay" style="height:562px"><a class="service-card" href="servicing_billing_sub.html" title="General Servicing" style="left:12px;top:5px;width:114px;height:85px"></a>
+<a class="service-card" href="engine_billing_sub.html" title="Engine" style="left:131px;top:5px;width:113px;height:85px"></a>
+<a class="service-card" href="fuel_exhaust_billing_sub.html" title="Fuel Exhaust" style="left:249px;top:5px;width:114px;height:85px"></a>
+<a class="service-card" href="cooling_system_billing_sub.html" title="Cooling System" style="left:12px;top:94px;width:114px;height:86px"></a>
+<a class="service-card" href="gearbox_transmission_billing_sub.html" title="Gearbox Transmission" style="left:131px;top:94px;width:113px;height:86px"></a>
+<a class="service-card" href="clutch_billing_sub.html" title="Clutch" style="left:249px;top:94px;width:114px;height:86px"></a>
+<a class="service-card" href="brakes_billing_sub.html" title="Brakes" style="left:12px;top:186px;width:114px;height:86px"></a>
+<a class="service-card" href="steering_billing_sub.html" title="Steering" style="left:131px;top:186px;width:113px;height:86px"></a>
+<a class="service-card" href="suspension_billing_sub.html" title="Suspension" style="left:249px;top:186px;width:114px;height:86px"></a>
+<a class="service-card" href="wheels_tyres_billing_sub.html" title="Wheels Tyres" style="left:12px;top:277px;width:114px;height:85px"></a>
+<a class="service-card" href="ac_heating_billing_sub.html" title="AC Heating" style="left:131px;top:277px;width:113px;height:85px"></a>
+<a class="service-card" href="electrical_battery_billing_sub.html" title="Electrical Battery" style="left:249px;top:277px;width:114px;height:85px"></a>
+<a class="service-card" href="lights_billing_sub.html" title="Lights" style="left:12px;top:367px;width:114px;height:82px"></a>
+<a class="service-card" href="body_exterior_billing_sub.html" title="Body Exterior" style="left:131px;top:367px;width:113px;height:82px"></a>
+<a class="service-card" href="interior_billing_sub.html" title="Interior" style="left:249px;top:367px;width:114px;height:82px"></a>
+<a class="service-card" href="glass_wipers_billing_sub.html" title="Glass Wipers" style="left:12px;top:455px;width:114px;height:84px"></a>
+<a class="service-card" href="diagnostics_billing_sub.html" title="Diagnostics" style="left:131px;top:455px;width:113px;height:84px"></a></div></div></main>
+
+<footer class="footer">
+  <a class="nav-item active" href="index.html"><span class="nav-icon">⌂</span>Home</a>
+  <a class="nav-item" href="create_vehicle_search.html"><span class="nav-icon">⊞</span>Create</a>
+  <a class="nav-item" href="job_cards.html"><span class="nav-icon">▤</span>Jobs</a>
+  <a class="nav-item" href="bills.html"><span class="nav-icon">₹</span>Bills</a>
+  <a class="nav-item" href="dashboard.html"><span class="nav-icon">▥</span>Dashboard</a>
+</footer>
+
+</div><script src="mw_local_app.js"></script>
+<script>
+(function(){
+  const categoryMap = {
+    "General Servicing":"servicing",
+    "Engine":"engine",
+    "Fuel Exhaust":"fuel_exhaust",
+    "Cooling System":"cooling_system",
+    "Gearbox Transmission":"gearbox_transmission",
+    "Clutch":"clutch",
+    "Brakes":"brakes",
+    "Steering":"steering",
+    "Suspension":"suspension",
+    "Wheels Tyres":"wheels_tyres",
+    "AC Heating":"ac_heating",
+    "Electrical Battery":"electrical_battery",
+    "Lights":"lights",
+    "Body Exterior":"body_exterior",
+    "Interior":"interior",
+    "Glass Wipers":"glass_wipers",
+    "Diagnostics":"diagnostics"
+  };
+
+  function clean(value){
+    return String(value || "").trim().toUpperCase();
+  }
+
+  function normalizeCategoryKey(value){
+    return String(value || "")
+      .trim()
+      .replace(/\s+/g, "_")
+      .replace(/-+/g, "_")
+      .toLowerCase();
+  }
+
+  function serviceToCategoryKey(service){
+    if(!service) return "";
+    if(typeof service === "string"){
+      const matchedLabel = Object.keys(categoryMap).find(function(label){
+        return clean(label) === clean(service);
+      });
+      const resolved = matchedLabel ? categoryMap[matchedLabel] : normalizeCategoryKey(service);
+      return resolved === "general_servicing" ? "servicing" : resolved;
+    }
+    const raw = service.category || service.Category || service.label || service.Label || service.value || service.Value || "";
+    const matchedLabel = Object.keys(categoryMap).find(function(label){
+      return clean(label) === clean(raw);
+    });
+    const resolved = matchedLabel ? categoryMap[matchedLabel] : normalizeCategoryKey(raw);
+    return resolved === "general_servicing" ? "servicing" : resolved;
+  }
+
+  function categoryLabelFromKey(key){
+    const normalizedKey = normalizeCategoryKey(key);
+    const matchedLabel = Object.keys(categoryMap).find(function(label){
+      return categoryMap[label] === normalizedKey;
+    });
+    return matchedLabel || String(key || "").replace(/_/g, " ").trim();
+  }
+
+  function normalizeSelectedItem(item){
+    if(!item) return null;
+    const categoryKey = serviceToCategoryKey(item);
+    if(!categoryKey) return null;
+    const label = item.label || item.Label || item.title || item.Title || categoryLabelFromKey(categoryKey);
+    const rawValue = String(item.value || item.Value || "").trim();
+    const normalizedValue = rawValue ? normalizeCategoryKey(rawValue) : "";
+    const preservedValue = normalizedValue && normalizedValue.indexOf(categoryKey + "_") === 0 ? normalizedValue : categoryKey;
+    const amount = item.amount || item.Amount || "";
+    return {
+      category: categoryKey,
+      label: label,
+      value: preservedValue,
+      amount: amount
+    };
+  }
+
+  function getSelectedItems(){
+    try{
+      return JSON.parse(new URLSearchParams(window.location.search).get("selectedItems") || "[]");
+    }catch(_err){
+      return [];
+    }
+  }
+
+  function normalizeSelectedItems(items){
+    const seen = new Set();
+    return (Array.isArray(items) ? items : []).map(function(item){
+      return normalizeSelectedItem(item);
+    }).filter(function(item){
+      if(!item) return false;
+      const key = normalizeCategoryKey(item.category || item.value || item.label || "") + "|" + String(item.value || "").trim().toUpperCase();
+      if(seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+
+  const CATEGORY_KEYS = new Set(Object.values(categoryMap));
+  function isRealBillingItem(item){
+    const value = normalizeCategoryKey(item && (item.value || item.category || item.label || ""));
+    if(!value) return false;
+    if(value === "mechanic_charges") return true;
+    return Array.from(CATEGORY_KEYS).some(function(key){
+      return value.indexOf(key + "_") === 0;
+    });
+  }
+
+  function hasSelectedCategory(key, selectedItems){
+    return selectedItems.some(function(item){
+      if(!item) return false;
+      const itemKey = normalizeCategoryKey(item.category || item.value || item.label || item.Category || item.Value || item.Label || "");
+      return itemKey === key || itemKey.indexOf(key + "_") === 0 || itemKey.indexOf(key) === 0;
+    });
+  }
+
+  function hasActiveCategory(label, activeServices){
+    const key = categoryMap[label] || normalizeCategoryKey(label);
+    return activeServices.indexOf(key) !== -1;
+  }
+
+  const selectionConfirmedParam = new URLSearchParams(window.location.search).get("selectionConfirmed") === "1";
+  let selectedItems = normalizeSelectedItems(getSelectedItems());
+  let activeServices = [];
+  let selectionConfirmed = selectionConfirmedParam;
+  let selectedItemsLoaded = selectedItems.length > 0;
+
+  function deriveSelectedItemsFromRecord(record){
+    const sourceItems = [];
+    if(record && Array.isArray(record.items)){
+      record.items.forEach(function(item){
+        sourceItems.push({
+          category: item.category || item.Category || "",
+          label: item.label || item.Label || item.itemLabel || item.ItemLabel || "",
+          value: item.value || item.Value || item.itemValue || item.ItemValue || "",
+          amount: item.amount || item.Amount || ""
+        });
+      });
+    }
+    if(record && Array.isArray(record.services) && !sourceItems.length){
+      record.services.forEach(function(item){
+        sourceItems.push({
+          category: item.category || item.Category || "",
+          label: item.label || item.Label || item.serviceLabel || item.ServiceLabel || "",
+          value: item.value || item.Value || item.serviceValue || item.ServiceValue || "",
+          amount: item.amount || item.Amount || ""
+        });
+      });
+    }
+    return normalizeSelectedItems(sourceItems).filter(isRealBillingItem);
+  }
+
+  function applySelectedItemsFromRecord(record){
+    if(selectedItemsLoaded) return;
+    const derived = deriveSelectedItemsFromRecord(record);
+    if(derived.length){
+      selectedItems = derived;
+      selectedItemsLoaded = true;
+      const params = new URLSearchParams(window.location.search);
+      params.set("selectedItems", JSON.stringify(selectedItems));
+      history.replaceState(null, "", "?" + params.toString());
+      applyStates();
+    }
+  }
+
+  function applyStates(){
+    document.querySelectorAll(".service-card").forEach(function(card){
+      const label = card.getAttribute("title") || "";
+      const key = categoryMap[label];
+      if(!key) return;
+      card.href = card.getAttribute("href") + window.location.search;
+      card.classList.remove("selected", "pending-job");
+      if(selectionConfirmed && hasSelectedCategory(key, selectedItems)){
+        card.classList.add("selected");
+      }else if(activeServices.indexOf(key) !== -1){
+        card.classList.add("pending-job");
+      }
+    });
+  }
+
+  function loadActiveServices(){
+    const params = new URLSearchParams(window.location.search);
+    const billNumber = params.get("billNumber") || "";
+    const jobCardId = new URLSearchParams(window.location.search).get("jobCardId") || "";
+    function finishWithJob(job){
+      const services = job && Array.isArray(job.services) ? job.services : [];
+      activeServices = services.map(serviceToCategoryKey).filter(Boolean);
+      if(job && job.garageId && MWApp.setCurrentGarageId){
+        MWApp.setCurrentGarageId(job.garageId);
+      }
+      applyStates();
+    }
+
+    function finishWithBill(bill){
+      const items = bill && Array.isArray(bill.items) ? bill.items : [];
+      activeServices = items.map(serviceToCategoryKey).filter(Boolean);
+      if(bill && bill.garageId && MWApp.setCurrentGarageId){
+        MWApp.setCurrentGarageId(bill.garageId);
+      }
+      const params = new URLSearchParams(window.location.search);
+      params.set("selectedItems", JSON.stringify(normalizeSelectedItems(items).filter(isRealBillingItem)));
+      try{ history.replaceState(null, "", "?" + params.toString()); }catch(_err){}
+      applyStates();
+    }
+
+    if(billNumber && MWApp.lookupBillByNumber){
+      MWApp.lookupBillByNumber(billNumber).then(function(bill){
+        if(bill){
+          finishWithBill(bill);
+          return;
+        }
+        if(jobCardId && MWApp.lookupJobCardById){
+          MWApp.lookupJobCardById(jobCardId).then(function(job){
+            if(job){
+              finishWithJob(job);
+              return;
+            }
+            applyStates();
+          }).catch(function(){
+            applyStates();
+          });
+          return;
+        }
+        applyStates();
+      }).catch(function(){
+        if(jobCardId && MWApp.lookupJobCardById){
+          MWApp.lookupJobCardById(jobCardId).then(function(job){
+            if(job){
+              finishWithJob(job);
+              return;
+            }
+            applyStates();
+          }).catch(function(){
+            applyStates();
+          });
+        }else{
+          applyStates();
+        }
+      });
+      return;
+    }
+
+    if(jobCardId && MWApp.lookupJobCardById){
+      MWApp.lookupJobCardById(jobCardId).then(function(job){
+        if(job){
+          finishWithJob(job);
+          return;
+        }
+        applyStates();
+      }).catch(function(){
+        applyStates();
+      });
+      return;
+    }
+
+    applyStates();
+  }
+
+  function goNext(){
+    const params = new URLSearchParams(window.location.search);
+    const realSelectedItems = normalizeSelectedItems(selectedItems).filter(isRealBillingItem);
+    if(!realSelectedItems.length){
+      alert("Select at least one billing item before continuing.");
+      return;
+    }
+    params.set("selectedItems", JSON.stringify(realSelectedItems));
+    params.set("jobCardId", params.get("jobCardId") || "");
+    params.set("selectionConfirmed", "1");
+    window.location.href = "edit_bill.html?" + params.toString();
+  }
+
+  window.goNext = goNext;
+
+  loadActiveServices();
+})();
+</script>
+</body></html>
+
+
+
+

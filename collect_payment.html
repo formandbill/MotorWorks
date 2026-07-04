@@ -1,0 +1,109 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Collect Payment</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;min-height:100%;background:#111827;font-family:Arial,sans-serif}
+body{display:flex;justify-content:center;align-items:flex-start;padding-top:10px}
+.phone{position:relative;width:375px;height:667px;background:#fff;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.45)}
+.header{position:absolute;left:0;top:0;width:375px;height:67px;background:linear-gradient(135deg,#001b3a,#001026);color:#fff;z-index:20}
+.menu{position:absolute;left:16px;top:18px;color:#fff;font-size:30px;text-decoration:none}
+.title{position:absolute;left:94px;top:20px;width:187px;text-align:center;font-size:19px;font-weight:800}
+.logo{position:absolute;right:14px;top:8px;width:56px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logo span{display:block;font-size:8px;font-weight:500;margin-top:2px}
+.logout{position:absolute;left:14px;top:8px;width:75px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logout span{display:block;font-size:12px;font-weight:500;margin-top:2px}
+.content{position:absolute;left:0;top:67px;width:375px;height:500px;background:#f8fafc;overflow-y:auto;padding:10px}
+.payment-card{background:#fff;border:1px solid #d7dee8;border-radius:12px;padding:12px}
+.back-link{border:0;background:transparent;color:#1f6feb;font-size:15px;font-weight:900;padding:0;margin:0 0 6px;cursor:pointer}
+.page-heading{text-align:center;margin:-2px 0 12px}.eyebrow{margin:0;color:#1f6feb;font-size:12px;font-weight:900;letter-spacing:3px}.context{margin:4px 0 0;color:#526174;font-size:12px}
+.payment-balance{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:14px}.summary-box{background:#f1f5f9;border-radius:8px;padding:9px 8px;min-height:58px}.summary-box span{display:block;color:#64748b;font-size:10px;font-weight:900;margin-bottom:6px}.summary-box strong{display:block;color:#07152d;font-size:16px;font-weight:900}
+.field{display:block;margin-bottom:12px}.field-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.field span,.legend-title{color:#07152d;font-size:13px;font-weight:900}.field b{color:#c02626}.field em{font-style:normal;color:#64748b;font-size:12px;font-weight:500}
+input{width:100%;height:48px;border:1px solid #cbd5e1;border-radius:9px;outline:none;padding:0 12px;color:#07152d;font-size:15px;background:#fff}input:focus{border-color:#1f6feb;box-shadow:0 0 0 2px rgba(31,111,235,.12)}
+.btn:disabled{background:#9ca3af;color:#eef2f7;cursor:not-allowed;box-shadow:none;opacity:.7}
+input:disabled{background:#f3f4f6;color:#6b7280;cursor:not-allowed}
+.option-field{border:0;padding:0;margin:0 0 13px}.option-select{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.option-select label{display:block}.option-select input{display:none}.option-select span{display:flex;align-items:center;justify-content:center;height:42px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#526174;font-size:12px;font-weight:900;cursor:pointer}.option-select input:checked + span{background:#1f6feb;color:#fff;border-color:#1f6feb}
+.form-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.btn{height:44px;border-radius:9px;font-size:15px;font-weight:900;cursor:pointer}.btn.secondary{border:1px solid #cbd5e1;background:#fff;color:#07152d}.btn.primary{border:0;background:#1f6feb;color:#fff}
+.footer{position:absolute;left:0;top:567px;width:375px;height:100px;background:linear-gradient(135deg,#001b3a,#001026);display:flex;z-index:20}.nav-item{width:75px;height:100px;color:#fff;text-decoration:none;text-align:center;padding-top:16px;font-size:12px}.nav-icon{display:block;font-size:27px;line-height:30px;margin-bottom:6px}.nav-item.active{color:#23a734}
+@media(max-width:380px){body{padding-top:0}.phone{transform-origin:top center;transform:scale(calc(100vw / 375))}}
+</style>
+</head>
+<body>
+<div class="phone">
+<header class="header">
+  <a href="#" class="logout" onclick="logout(); return false;">
+    ⓘ
+    <span>Logout</span>
+</a>
+  <div class="title">MotorWorks</div>
+  <a href="index.html" class="logo">MW<span>MotorWorks</span></a>
+</header>
+<main class="content"><section class="payment-card">
+<button class="back-link" type="button" onclick="goBackToBill()">← Invoice</button>
+<div class="page-heading"><p class="eyebrow">PAYMENT</p><p class="context" id="paymentBillContext">-</p></div>
+<div class="payment-balance"><div class="summary-box"><span>Bill Total</span><strong id="paymentBillTotal">₹0</strong></div><div class="summary-box"><span> Received</span><strong id="paymentAlreadyPaid">₹0</strong></div><div class="summary-box"><span>Balance</span><strong id="paymentBalance">₹0</strong></div></div>
+<label class="field"><div class="field-row"><span> Received <b>*</b></span></div><input id="paymentAmount" type="number" min="1"></label>
+<fieldset class="option-field"><div class="legend-title" style="margin-bottom:6px">Payment Type</div><div class="option-select"><label><input type="radio" name="paymentType" value="Cash" checked><span>Cash</span></label><label><input type="radio" name="paymentType" value="UPI"><span>UPI</span></label><label><input type="radio" name="paymentType" value="Card / Bank"><span>Card / Bank</span></label></div></fieldset>
+<label class="field"><div class="field-row"><span>Transaction ID</span><em>Optional</em></div><input id="paymentTransactionId" placeholder="UPI / bank reference"></label>
+<label class="field"><div class="field-row"><span>Received By</span><em>Optional</em></div><input id="paymentReceivedBy" placeholder="Staff name"></label>
+<div class="form-actions"><button id="cancelPaymentButton" class="btn secondary" type="button" onclick="goBackToBill()">Cancel</button><button id="savePaymentButton" class="btn primary" type="button">Save Payment</button></div>
+</section></main>
+<footer class="footer">
+  <a class="nav-item active" href="index.html"><span class="nav-icon">⌂</span>Home</a>
+  <a class="nav-item" href="create_vehicle_search.html"><span class="nav-icon">⊞</span>Create</a>
+  <a class="nav-item" href="job_cards.html"><span class="nav-icon">▤</span>Jobs</a>
+  <a class="nav-item" href="bills.html"><span class="nav-icon">₹</span>Bills</a>
+  <a class="nav-item" href="dashboard.html"><span class="nav-icon">▥</span>Dashboard</a>
+</footer>
+</div>
+<script src="mw_local_app.js"></script>
+<script>
+const paymentParams = new URLSearchParams(window.location.search);
+let activeBill = null;
+let lockedBill = !!(activeBill && activeBill.paymentReceived);
+let activeJob = null;
+function titleCase(value){
+  return String(value || "").replace(/_/g, " ").trim().toLowerCase().replace(/\b\w/g, function(ch){ return ch.toUpperCase(); });
+}
+function goBackToBill(){
+  const billId = activeBill && (activeBill.billNumber || activeBill.BillNumber) ? (activeBill.billNumber || activeBill.BillNumber) : (paymentParams.get("billNumber") || "");
+  if(!billId){
+    window.location.href = "bills.html";
+    return;
+  }
+  window.location.href = "view_bill.html?billNumber=" + encodeURIComponent(billId);
+}
+if(paymentParams.get("billNumber") && window.MWApp && MWApp.lookupBillByNumber){
+  MWApp.lookupBillByNumber(paymentParams.get("billNumber")).then(function(found){
+    if(found){
+      activeBill = found;
+      lockedBill = !!(activeBill && activeBill.paymentReceived);
+      if(activeBill.jobCardId && window.MWApp && MWApp.lookupJobCardById){
+        MWApp.lookupJobCardById(activeBill.jobCardId).then(function(jobFound){
+          if(jobFound){
+            activeJob = jobFound;
+            loadPayment();
+          }
+        });
+      }
+      loadPayment();
+    }
+  });
+}
+if(!activeBill && !paymentParams.get("billNumber")){alert("No bill selected for payment.");window.location.href="bills.html";}
+function formatMoney(v){return "₹"+Number(v||0).toLocaleString("en-IN");}
+function getBillTotal(){return Number(activeBill.amount||activeBill.total||0);}
+function getAlreadyPaid(){return (activeBill.payments||[]).reduce(function(sum,p){return sum+Number(p.amount||0);},0);}
+function getBalance(){return Math.max(getBillTotal()-getAlreadyPaid(),0);}
+function loadPayment(){const balance=getBalance();const vehicleNumber=(activeBill.vehicleNumber||activeBill.VehicleNumber||(activeBill.vehicleInfo&&activeBill.vehicleInfo.vehicleNumber)||(activeJob&&activeJob.vehicleNumber)||(activeJob&&activeJob.vehicleInfo&&activeJob.vehicleInfo.vehicleNumber)||"-");document.getElementById("paymentBillContext").textContent=(activeBill.billNumber||"-")+" • "+vehicleNumber;document.getElementById("paymentBillTotal").textContent=formatMoney(getBillTotal());document.getElementById("paymentAlreadyPaid").textContent=formatMoney(getAlreadyPaid());document.getElementById("paymentBalance").textContent=formatMoney(balance);const amountInput=document.getElementById("paymentAmount");amountInput.max=balance;amountInput.value=balance>0?balance:"";if(lockedBill){document.getElementById("savePaymentButton").disabled=true;document.getElementById("cancelPaymentButton").disabled=false;amountInput.disabled=true;document.getElementById("paymentTransactionId").disabled=true;document.getElementById("paymentReceivedBy").disabled=true;document.querySelectorAll('input[name="paymentType"]').forEach(function(el){el.disabled=true;});}}
+function updateLiveBalance(){const entered=Number(document.getElementById("paymentAmount").value||0);document.getElementById("paymentBalance").textContent=formatMoney(Math.max(getBalance()-entered,0));}
+function savePayment(){if(lockedBill){alert("This bill is already completed.");return;}const amount=Number(document.getElementById("paymentAmount").value||0);const balanceBefore=getBalance();if(!amount||amount<=0){alert("Enter amount received.");return;}if(amount>balanceBefore){alert("Amount received cannot be greater than balance.");return;}const paymentType=document.querySelector('input[name="paymentType"]:checked').value;const payment={paymentId:(activeBill.billNumber||"PAY")+"-"+Date.now(),billNumber:activeBill.billNumber||"",amount:amount,paymentType:paymentType,transactionId:document.getElementById("paymentTransactionId").value.trim(),receivedBy:document.getElementById("paymentReceivedBy").value.trim(),paymentDate:new Date().toLocaleDateString("en-IN")};activeBill.payments=activeBill.payments||[];activeBill.payments.push(payment);const remaining=Math.max(balanceBefore-amount,0);activeBill.paymentReceived=remaining===0;activeBill.amountReceived=getAlreadyPaid();if(window.MWApp&&MWApp.savePayment){MWApp.savePayment(payment);}if(window.MWApp&&MWApp.saveBill){MWApp.saveBill(activeBill);}alert("Payment saved.");window.location.href="view_bill.html?billNumber="+encodeURIComponent(activeBill.billNumber||"");}
+document.getElementById("paymentAmount").addEventListener("input",updateLiveBalance);document.getElementById("savePaymentButton").addEventListener("click",savePayment);if(activeBill){loadPayment();}
+</script></body>
+</html>
+
+
+

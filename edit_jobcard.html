@@ -1,0 +1,328 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Job Card</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;min-height:100%;background:#111827;font-family:Arial,sans-serif}
+body{display:flex;justify-content:center;align-items:flex-start;padding-top:10px}
+.phone{position:relative;width:375px;height:667px;background:#fff;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.45)}
+.header{position:absolute;left:0;top:0;width:375px;height:67px;background:linear-gradient(135deg,#001b3a,#001026);color:#fff;z-index:2}
+.menu{position:absolute;left:16px;top:20px;color:#fff;font-size:30px;text-decoration:none}
+.title{position:absolute;left:94px;top:20px;width:187px;text-align:center;font-size:19px;font-weight:800}
+.logo{position:absolute;right:14px;top:8px;width:56px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logo span{display:block;font-size:8px;font-weight:500;margin-top:2px}
+.logout{position:absolute;left:14px;top:8px;width:75px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logout span{display:block;font-size:12px;font-weight:500;margin-top:2px}
+.content{position:absolute;left:0;top:67px;width:375px;height:500px;background:#fff;padding:10px 12px;overflow-y:auto}
+.footer{position:absolute;left:0;top:567px;width:375px;height:100px;background:linear-gradient(135deg,#001b3a,#001026);display:flex;z-index:5}
+.nav-item{width:75px;height:100px;color:#fff;text-decoration:none;text-align:center;padding-top:16px;font-size:12px}
+.nav-icon{display:block;font-size:27px;line-height:30px;margin-bottom:6px}
+.nav-item.active{color:#23a734}
+.btn{border:0;border-radius:7px;background:#16842a;color:#fff;font-weight:800;cursor:pointer;height:38px;padding:0 12px}
+.btn.secondary{background:#0b1730}.btn.small{height:30px;font-size:12px;padding:0 8px}
+.btn:disabled{background:#9ca3af;color:#eef2f7;cursor:not-allowed;box-shadow:none;opacity:.7}
+.card{border:1px solid #d1d5db;border-radius:9px;background:#f9fafb;padding:8px;margin-bottom:8px}
+.page-heading{text-align:center;color:#07152d;font-size:20px;font-weight:900;margin:2px 0 8px}
+.row{display:flex;gap:8px}.col{flex:1}
+.label{font-size:11px;color:#6b7280;font-weight:700;margin-bottom:2px}
+.value{font-size:13px;color:#07152d;font-weight:800;word-break:break-word}
+input{width:100%;height:38px;border:1px solid #c8cdd6;border-radius:7px;padding:0 10px;font-size:14px;outline:none}
+input[readonly],input:disabled{background:#f3f4f6;color:#6b7280;cursor:not-allowed}
+input:focus{border-color:#16842a;box-shadow:0 0 0 2px rgba(22,132,42,.12)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#06152d;color:#fff;text-align:left;padding:8px 6px}
+td{border:1px solid #d1d5db;padding:7px 6px;color:#07152d}
+td.num,th.num{text-align:center;width:38px}td.del,th.del{text-align:center;width:58px}
+.delete-btn{border:0;background:#fee2e2;color:#991b1b;border-radius:5px;font-weight:800;height:26px;cursor:pointer}
+.delete-btn:disabled{background:#e5e7eb;color:#9ca3af;cursor:not-allowed}
+.actions{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.whatsapp{background:#22c55e}.print{background:#0b1730}
+@media print{body{background:#fff;padding:0}.phone{box-shadow:none;width:100%;height:auto}.header,.footer,.no-print{display:none}.content{position:static;width:100%;height:auto;overflow:visible}}
+@media(max-width:380px){body{padding-top:0}.phone{transform-origin:top center;transform:scale(calc(100vw / 375))}}
+</style>
+</head>
+<body>
+<div class="phone">
+
+<header class="header">
+  <a href="#" class="logout" onclick="logout(); return false;">
+    ⓘ
+    <span>Logout</span>
+</a>
+  <div class="title">MotorWorks</div>
+  <a href="index.html" class="logo">MW<span>MotorWorks</span></a>
+</header>
+
+<main class="content">
+  <div class="actions no-print">
+    <button id="addServiceBtn" class="btn secondary" onclick="goAddService()">+ Add Service</button>
+    <button id="saveJobBtn" class="btn" onclick="saveJobCard()">Save</button>
+  </div>
+
+  <h1 class="page-heading">JOB CARD</h1>
+
+  <section class="card">
+    <div class="row">
+      <div class="col"><div class="label">Vehicle</div><div class="value" id="vehicleNumber">-</div></div>
+      <div class="col"><div class="label">Customer</div><div class="value" id="customerName">-</div></div>
+      <div class="col"><div class="label">Contact</div><div class="value" id="customerContact">-</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <table>
+      <thead><tr><th class="num">#</th><th>Category</th><th class="del">Delete</th></tr></thead>
+      <tbody id="servicesTable"></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <div class="col">
+        <label class="label" for="estimatedExpense">Estimated Expense</label>
+        <input id="estimatedExpense" type="number" placeholder="Estimate">
+      </div>
+      <div class="col">
+        <label class="label" for="previousBalance">Previous Balance</label>
+        <input id="previousBalance" type="number" placeholder="Balance">
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <a class="nav-item active" href="index.html"><span class="nav-icon">⌂</span>Home</a>
+  <a class="nav-item" href="create_vehicle_search.html"><span class="nav-icon">⊞</span>Create</a>
+  <a class="nav-item" href="job_cards.html"><span class="nav-icon">▤</span>Jobs</a>
+  <a class="nav-item" href="bills.html"><span class="nav-icon">₹</span>Bills</a>
+  <a class="nav-item" href="dashboard.html"><span class="nav-icon">▥</span>Dashboard</a>
+</footer>
+
+</div>
+
+<script src="mw_local_app.js"></script>
+<script>
+const jobParams = new URLSearchParams(window.location.search);
+let vehicleInfo = {
+  vehicleNumber: jobParams.get("vehicleNumber") || "",
+  customerName: jobParams.get("customerName") || "",
+  customerContact: jobParams.get("customerContact") || "",
+  lastServiceDate: jobParams.get("lastServiceDate") || "",
+  pendingBill: jobParams.get("pendingBill") || "",
+  tyreNeedReplacement: jobParams.get("tyreNeedReplacement") || "NO",
+  insurance: jobParams.get("insurance") || "NO"
+};
+let selectedServices = [];
+function normalizeServiceKey(value){
+  return String(value || "").trim().replace(/\s+/g, "_").toUpperCase();
+}
+function serviceTitleFromKey(value){
+  return String(value || "").replace(/_/g, " ").trim();
+}
+function serviceKeyFromObject(service){
+  if(!service) return "";
+  if(typeof service === "string") return normalizeServiceKey(service);
+  return normalizeServiceKey(service.value || service.category || service.label || service.title || service.serviceLabel || "");
+}
+try{
+  selectedServices = JSON.parse(jobParams.get("selectedServices") || "[]");
+  if(!Array.isArray(selectedServices)) selectedServices = [];
+}catch(_err){
+  selectedServices = [];
+}
+selectedServices = selectedServices.map(function(service){
+  return serviceKeyFromObject(service);
+}).filter(function(value){ return !!value; });
+let existingJobCard = null;
+const existingJobCardId = jobParams.get("jobCardId") || "";
+const existingBillNumber = jobParams.get("billNumber") || "";
+if(existingJobCardId && window.MWApp && MWApp.lookupJobCardById){
+  MWApp.lookupJobCardById(existingJobCardId).then(function(found){
+    existingJobCard = found || null;
+    if(existingJobCard){
+      if(existingJobCard.vehicleInfo){
+        vehicleInfo = existingJobCard.vehicleInfo;
+      }else{
+        vehicleInfo = {
+          vehicleNumber: existingJobCard.vehicleNumber || existingJobCard.VehicleNumber || "",
+          customerName: existingJobCard.customerName || existingJobCard.CustomerName || "",
+          customerContact: existingJobCard.customerContact || existingJobCard.CustomerContact || "",
+          lastServiceDate: existingJobCard.lastServiceDate || existingJobCard.LastServiceDate || "",
+          pendingBill: existingJobCard.pendingBill || existingJobCard.PendingBill || "",
+          tyreNeedReplacement: existingJobCard.tyreNeedReplacement || existingJobCard.TyreNeedReplacement || "NO",
+          insurance: existingJobCard.insurance || existingJobCard.Insurance || "NO"
+        };
+      }
+      if((!selectedServices || selectedServices.length === 0) && existingJobCard.services){
+        selectedServices = existingJobCard.services.map(function(service){
+          return serviceKeyFromObject(service);
+        }).filter(function(value){ return !!value; });
+      }
+    }
+    loadPage();
+    lockEditor();
+  });
+}
+
+function loadPage(){
+  document.getElementById("vehicleNumber").textContent = vehicleInfo.vehicleNumber || "-";
+  document.getElementById("customerName").textContent = vehicleInfo.customerName || "-";
+  document.getElementById("customerContact").textContent = vehicleInfo.customerContact || "-";
+
+  if(existingJobCard){
+    document.getElementById("estimatedExpense").value = existingJobCard.estimatedExpense || "";
+    document.getElementById("previousBalance").value = existingJobCard.previousBalance || "";
+  }else{
+    document.getElementById("previousBalance").value = vehicleInfo.pendingBill || "";
+  }
+
+  renderServices();
+}
+
+function renderServices(){
+  const tbody = document.getElementById("servicesTable");
+  tbody.innerHTML = "";
+
+  if(selectedServices.length === 0){
+    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">No service selected</td></tr>';
+    return;
+  }
+
+  selectedServices.forEach(function(service, index){
+    const serviceLabel = serviceTitleFromKey(typeof service === "object" ? serviceKeyFromObject(service) : service);
+    const tr = document.createElement("tr");
+    tr.innerHTML =
+      '<td class="num">' + (index + 1) + '</td>' +
+      '<td>' + serviceLabel + '</td>' +
+      '<td class="del"><button class="delete-btn" onclick="deleteService(' + index + ')">x</button></td>';
+    tbody.appendChild(tr);
+  });
+
+  if(existingJobCard && existingJobCard.billGenerated){
+    tbody.querySelectorAll(".delete-btn").forEach(function(btn){
+      btn.disabled = true;
+    });
+  }
+}
+
+function getSelectedServiceTitles(){
+  return selectedServices.map(function(service){
+    return normalizeServiceKey(service);
+  }).filter(function(title){ return !!title; });
+}
+
+function goAddService(){
+  const params = new URLSearchParams();
+  const currentVehicleNumber = vehicleInfo.vehicleNumber || (existingJobCard && existingJobCard.vehicleNumber) || "";
+  const currentCustomerName = vehicleInfo.customerName || (existingJobCard && existingJobCard.customerName) || "";
+  const currentCustomerContact = vehicleInfo.customerContact || (existingJobCard && existingJobCard.customerContact) || "";
+  const currentLastServiceDate = vehicleInfo.lastServiceDate || (existingJobCard && existingJobCard.lastServiceDate) || "";
+  const currentPendingBill = vehicleInfo.pendingBill || (existingJobCard && existingJobCard.previousBalance) || "";
+  params.set("vehicleNumber", currentVehicleNumber);
+  params.set("customerName", currentCustomerName);
+  params.set("customerContact", currentCustomerContact);
+  params.set("lastServiceDate", currentLastServiceDate);
+  params.set("pendingBill", currentPendingBill);
+  params.set("jobCardId", existingJobCardId || (existingJobCard && existingJobCard.jobCardId) || "");
+  params.set("selectedServices", JSON.stringify(getSelectedServiceTitles()));
+  window.location.href = "create_service_selection.html?" + params.toString();
+}
+
+function lockEditor(){
+  const locked = !!(existingJobCard && existingJobCard.billGenerated);
+  if(!locked) return;
+
+  document.getElementById("estimatedExpense").readOnly = true;
+  document.getElementById("previousBalance").readOnly = true;
+  const saveBtn = document.getElementById("saveJobBtn");
+  const addBtn = document.getElementById("addServiceBtn");
+  if(saveBtn){
+    saveBtn.disabled = true;
+    saveBtn.title = "Job card is locked after bill generation";
+  }
+  if(addBtn){
+    addBtn.disabled = true;
+    addBtn.title = "Job card is locked after bill generation";
+  }
+
+  document.querySelectorAll(".delete-btn").forEach(function(btn){
+    btn.disabled = true;
+  });
+}
+
+function deleteService(index){
+  if(existingJobCard && existingJobCard.billGenerated){
+    return;
+  }
+  selectedServices.splice(index, 1);
+  renderServices();
+}
+
+function createJobCardId(){
+  if(existingJobCard && existingJobCard.jobCardId) return existingJobCard.jobCardId;
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  const t = String(now.getHours()).padStart(2, "0") + String(now.getMinutes()).padStart(2, "0");
+  return "JC-" + y + m + d + "-" + t;
+}
+
+function saveJobCard(){
+  if(existingJobCard && existingJobCard.billGenerated){
+    alert("This job card is locked because a bill has already been generated.");
+    return;
+  }
+  if(!vehicleInfo.vehicleNumber){
+    alert("Vehicle information is required.");
+    window.location.href = "create_vehicle_search.html";
+    return;
+  }
+  if(selectedServices.length === 0){
+    alert("Select at least one service category.");
+    goAddService();
+    return;
+  }
+  const servicesPayload = selectedServices.map(function(service){
+    if(service && typeof service === "object"){
+      const key = serviceKeyFromObject(service);
+      return {
+        category: key.toLowerCase(),
+        label: serviceTitleFromKey(key).toUpperCase(),
+        value: key.toLowerCase(),
+        amount: Number(service.amount || service.Amount || 0)
+      };
+    }
+    const key = normalizeServiceKey(service);
+    return {category:key.toLowerCase(),label:key.toUpperCase(),value:key.toLowerCase(),amount:0};
+  });
+  const jobCard = {
+    jobCardId: existingJobCardId || (existingJobCard && existingJobCard.jobCardId) || createJobCardId(),
+    jobDate: (existingJobCard && (existingJobCard.jobDate || existingJobCard.JobDate)) || new Date().toLocaleDateString("en-IN"),
+    vehicleInfo: vehicleInfo,
+    vehicleNumber: vehicleInfo.vehicleNumber || "",
+    vehicleKey: (vehicleInfo.vehicleNumber || "").replace(/\s+/g, "").toUpperCase(),
+    customerName: (vehicleInfo.customerName || "").toUpperCase(),
+    customerContact: vehicleInfo.customerContact || "",
+    services: servicesPayload,
+    estimatedExpense: document.getElementById("estimatedExpense").value || "0",
+    previousBalance: document.getElementById("previousBalance").value || "0",
+    billGenerated: existingJobCard ? !!existingJobCard.billGenerated : false,
+    billNumber: existingJobCard ? (existingJobCard.billNumber || "") : ""
+  };
+
+  if(window.MWApp){MWApp.saveJobCard(jobCard);}
+  window.location.href = "view_jobcard.html?jobCardId=" + encodeURIComponent(jobCard.jobCardId);
+}
+
+loadPage();
+lockEditor();
+</script></body>
+</html>
+
+
+

@@ -1,0 +1,328 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Bills</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;min-height:100%;background:#111827;font-family:Arial,sans-serif}
+body{display:flex;justify-content:center;align-items:flex-start;padding-top:10px}
+.phone{position:relative;width:375px;height:667px;background:#fff;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.45)}
+.header{position:absolute;left:0;top:0;width:375px;height:67px;background:linear-gradient(135deg,#001b3a,#001026);color:#fff;z-index:20}
+.menu{position:absolute;left:16px;top:18px;color:#fff;font-size:30px;text-decoration:none}
+.title{position:absolute;left:94px;top:20px;width:187px;text-align:center;font-size:19px;font-weight:800}
+.logo{position:absolute;right:14px;top:8px;width:56px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logo span{display:block;font-size:8px;font-weight:500;margin-top:2px}
+.logout{position:absolute;left:14px;top:8px;width:75px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logout span{display:block;font-size:12px;font-weight:500;margin-top:2px}
+.content{position:absolute;left:0;top:67px;width:375px;height:500px;background:#fff;overflow:hidden}
+.footer{position:absolute;left:0;top:567px;width:375px;height:100px;background:linear-gradient(135deg,#001b3a,#001026);display:flex;z-index:20}
+.nav-item{width:75px;height:100px;color:#fff;text-decoration:none;text-align:center;padding-top:16px;font-size:12px}
+.nav-icon{display:block;font-size:27px;line-height:30px;margin-bottom:6px}
+.nav-item.active{color:#23a734}
+.page-head{position:absolute;left:0;top:0;width:375px;height:50px;background:#fff;border-bottom:1px solid #e5e7eb;padding:10px 12px;z-index:5}
+.page-title{font-size:24px;color:#07152d;font-weight:900;line-height:30px}
+.top-actions{position:absolute;right:12px;top:8px;display:flex;gap:8px}
+.action-btn{height:34px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#07152d;font-weight:900;font-size:12px;padding:0 12px;cursor:pointer}
+.search-strip{position:absolute;left:0;top:50px;width:375px;height:44px;background:#fff;border-bottom:1px solid #e5e7eb;padding:6px 12px;z-index:6;display:flex;align-items:center;gap:8px}
+.filter-btn{height:30px;border:1px solid #cbd5e1;border-radius:8px;background:#0b1730;color:#fff;font-weight:800;font-size:12px;padding:0 10px;cursor:pointer;white-space:nowrap}
+.filter-summary{flex:1;min-width:0;height:30px;border:1px solid #d1d5db;border-radius:8px;background:#f8fafc;color:#07152d;font-size:11px;font-weight:700;display:flex;align-items:center;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filter-panel{position:absolute;left:12px;right:12px;top:40px;max-height:220px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 10px 20px rgba(0,0,0,.12);display:none;z-index:15;overflow:hidden}
+.filter-panel.open{display:block}
+.filter-panel-head{padding:8px 8px 6px;border-bottom:1px solid #e5e7eb}
+.filter-search{width:100%;height:30px;border:1px solid #cbd5e1;border-radius:7px;padding:0 8px;font-size:12px;outline:none}
+.filter-list{max-height:170px;overflow-y:auto;padding:6px 0}
+.filter-item{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:12px;color:#07152d}
+.filter-item input{width:auto;height:auto}
+.filter-empty{padding:10px;color:#64748b;font-size:12px;font-weight:700;text-align:center}
+.table-scroll{position:absolute;left:0;right:0;top:94px;bottom:0;overflow-y:auto;background:#fff;padding:7px}
+.bill-table{width:100%;border-collapse:collapse;font-size:11px;color:#07152d}
+.bill-table th{background:#f8fafc;color:#07152d;font-weight:800;text-align:center;border:1px solid #111827;padding:4px 3px;position:sticky;top:0;z-index:2}
+.bill-table td{border:1px solid #111827;padding:4px 4px;height:30px;vertical-align:middle}
+.bill-table td.date,.bill-table td.billno,.bill-table td.amount{text-align:center;white-space:nowrap}
+.bill-table td.vehicle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bill-table td.action-cell{width:68px;text-align:center}
+.view-btn{width:60px;height:24px;border:2px solid #0b1730;border-radius:4px;background:#e5e7eb;color:#07152d;font-size:12px;font-weight:800;cursor:pointer}
+.empty{background:#fff;border:1px dashed #cbd5e1;border-radius:8px;color:#64748b;text-align:center;padding:24px 12px;font-size:14px;font-weight:700}
+@media(max-width:380px){body{padding-top:0}.phone{transform-origin:top center;transform:scale(calc(100vw / 375))}}
+</style>
+</head>
+<body>
+<div class="phone">
+<header class="header">
+  <a href="#" class="logout" onclick="logout(); return false;">
+    ⓘ
+    <span>Logout</span>
+</a>
+  <div class="title">MotorWorks</div>
+  <a href="index.html" class="logo">MW<span>MotorWorks</span></a>
+</header>
+
+<main class="content">
+<section class="page-head">
+  <div class="page-title">Bills</div>
+  <div class="top-actions">
+    <button class="action-btn" id="toggleReceived" type="button">Received</button>
+  </div>
+</section>
+<section class="search-strip">
+  <button class="filter-btn" id="vehicleFilterBtn" type="button">Vehicle Filter</button>
+  <div class="filter-summary" id="vehicleFilterSummary">All vehicles</div>
+  <div class="filter-panel" id="vehicleFilterPanel">
+    <div class="filter-panel-head">
+      <input id="vehicleFilterInput" class="filter-search" type="text" placeholder="Search vehicle number">
+    </div>
+    <div class="filter-list" id="vehicleFilterList"></div>
+  </div>
+</section>
+<section class="table-scroll" id="billList"></section>
+</main>
+
+<footer class="footer">
+  <a class="nav-item active" href="index.html"><span class="nav-icon">⌂</span>Home</a>
+  <a class="nav-item" href="create_vehicle_search.html"><span class="nav-icon">⊞</span>Create</a>
+  <a class="nav-item" href="job_cards.html"><span class="nav-icon">▤</span>Jobs</a>
+  <a class="nav-item" href="bills.html"><span class="nav-icon">₹</span>Bills</a>
+  <a class="nav-item" href="dashboard.html"><span class="nav-icon">▥</span>Dashboard</a>
+</footer>
+</div>
+
+<script src="mw_local_app.js"></script>
+<script>
+let viewMode = "all";
+let vehicleFilterState = [];
+let vehicleIndex = [];
+let billRows = [];
+
+function normalizeBill(bill){
+  bill = bill || {};
+  const normalized = window.MWApp && MWApp.normalizeBillRecord ? MWApp.normalizeBillRecord(bill) : null;
+  const source = normalized || bill;
+  const fullBillNo = source.billNumber || source.BillNumber || ("BILL-" + new Date().toISOString().slice(0,10).replaceAll("-","") + "-" + String(Date.now()).slice(-3));
+  const parsedPaymentReceived = window.MWApp && MWApp.parseBool ? MWApp.parseBool(source.paymentReceived || source.PaymentReceived) : ["TRUE","YES","Y","1"].includes(String(source.paymentReceived || source.PaymentReceived || "").trim().toUpperCase());
+  const items = Array.isArray(source.items) ? source.items : [];
+  return {
+    billNumber: fullBillNo,
+    billNoShort: source.billNoShort || String(fullBillNo).split("-").pop(),
+    billDate: source.billDate || source.BillDate || new Date().toLocaleDateString("en-IN"),
+    jobCardId: source.jobCardId || source.JobCardId || "",
+    vehicleNumber: source.vehicleNumber || source.VehicleNumber || (source.vehicleInfo && source.vehicleInfo.vehicleNumber) || "",
+    vehicleInfo: source.vehicleInfo || {
+      vehicleNumber: source.vehicleNumber || source.VehicleNumber || (source.vehicleInfo && source.vehicleInfo.vehicleNumber) || "",
+      customerName: source.customerName || source.CustomerName || "",
+      customerContact: source.customerContact || source.CustomerContact || ""
+    },
+    amount: Number(source.amount || source.total || source.Amount || source.Total || 0),
+    total: Number(source.amount || source.total || source.Amount || source.Total || 0),
+    items: items,
+    paymentReceived: parsedPaymentReceived
+  };
+}
+
+async function seedBills(){
+  const remote = window.MWApp&&MWApp.fetchSheetList ? await MWApp.fetchSheetList("listbills",{garageId:MWApp.getCurrentGarageId&&MWApp.getCurrentGarageId()||"",loginId:MWApp.getLoginId&&MWApp.getLoginId()||""}) : [];
+  const local = window.MWApp&&MWApp.getBills ? MWApp.getBills() : [];
+  const merged = [];
+  const seen = new Map();
+  [Array.isArray(remote)?remote:[], Array.isArray(local)?local:[]].forEach(function(list){
+    list.forEach(function(item){
+      const normalized = normalizeBill(item);
+      if(!normalized.billNumber) return;
+      seen.set(normalized.billNumber, Object.assign({}, seen.get(normalized.billNumber) || {}, normalized));
+    });
+  });
+  seen.forEach(function(value){ merged.push(value); });
+  return merged;
+}
+
+function formatDate(value){
+  if(!value) return "-";
+  const text = String(value).trim();
+  const parsed = new Date(text);
+  if(!Number.isNaN(parsed.getTime())){
+    const day = String(parsed.getDate()).padStart(2, "0");
+    const month = String(parsed.getMonth() + 1).padStart(2, "0");
+    const year = parsed.getFullYear();
+    return day + "-" + month + "-" + year;
+  }
+  if(text.includes("T")){
+    return formatDate(text.split("T")[0]);
+  }
+  if(text.includes("/")){
+    const bits = text.split("/");
+    if(bits.length === 3){
+      return [String(bits[0]).padStart(2, "0"), String(bits[1]).padStart(2, "0"), bits[2]].join("-");
+    }
+  }
+  return text;
+}
+
+function viewBill(billNumber){
+  window.location.href = "view_bill.html?billNumber=" + encodeURIComponent(billNumber);
+}
+function buildVehicleFilterOptions(rows){
+  const map = new Map();
+  rows.forEach(function(bill){
+    const number = (bill.vehicleNumber || "").trim();
+    if(!number) return;
+    const key = number.toUpperCase();
+    if(!map.has(key)){
+      map.set(key, number);
+    }
+  });
+  vehicleIndex = Array.from(map.entries()).map(function(entry){ return {key: entry[0], label: entry[1]}; }).sort(function(a,b){ return a.label.localeCompare(b.label); });
+  renderVehicleFilterList(document.getElementById("vehicleFilterInput").value || "");
+}
+function renderVehicleFilterList(term){
+  const root = document.getElementById("vehicleFilterList");
+  const needle = String(term || "").trim().toUpperCase();
+  const rows = vehicleIndex.filter(function(item){
+    return !needle || item.key.indexOf(needle) >= 0 || item.label.toUpperCase().indexOf(needle) >= 0;
+  });
+  if(!rows.length){
+    root.innerHTML = '<div class="filter-empty">No vehicles found</div>';
+    return;
+  }
+  root.innerHTML = rows.map(function(item){
+    const checked = vehicleFilterState.indexOf(item.key) >= 0 ? "checked" : "";
+    return '<label class="filter-item"><input type="checkbox" data-vehicle="' + item.key + '" ' + checked + '> <span>' + item.label + '</span></label>';
+  }).join("");
+  root.querySelectorAll('input[type="checkbox"]').forEach(function(el){
+    el.addEventListener("change", function(){
+      const key = el.getAttribute("data-vehicle");
+      if(el.checked){
+        if(vehicleFilterState.indexOf(key) < 0) vehicleFilterState.push(key);
+      }else{
+        vehicleFilterState = vehicleFilterState.filter(function(item){ return item !== key; });
+      }
+      updateVehicleFilterSummary();
+      renderBills();
+    });
+  });
+}
+function updateVehicleFilterSummary(){
+  const summary = document.getElementById("vehicleFilterSummary");
+  if(!vehicleFilterState.length){
+    summary.textContent = "All vehicles";
+    return;
+  }
+  const labels = vehicleIndex.filter(function(item){ return vehicleFilterState.indexOf(item.key) >= 0; }).map(function(item){ return item.label; });
+  summary.textContent = labels.join(", ");
+}
+function loadFilterFromParams(){
+  const params = new URLSearchParams(window.location.search);
+  const raw = params.get("vehicleNumber") || params.get("vehicleNumbers") || "";
+  if(!raw) return;
+  raw.split(",").forEach(function(value){
+    const key = value.trim().toUpperCase();
+    if(key && vehicleFilterState.indexOf(key) < 0) vehicleFilterState.push(key);
+  });
+}
+async function renderBills(){
+  const root = document.getElementById("billList");
+  const toggleBtn = document.getElementById("toggleReceived");
+
+  const fetched = await seedBills();
+  console.info("[MotorWorks] bills fetched:", fetched.length, fetched);
+  billRows = fetched.map(normalizeBill);
+
+  const missingVehicleBills = billRows.filter(function(bill){
+    const vehicleNumber = String(bill.vehicleNumber || (bill.vehicleInfo && bill.vehicleInfo.vehicleNumber) || "").trim();
+    return (!vehicleNumber || vehicleNumber === "-") && !!String(bill.jobCardId || "").trim();
+  });
+  if(missingVehicleBills.length && window.MWApp && MWApp.lookupJobCardById){
+    await Promise.all(missingVehicleBills.map(async function(bill){
+      const localJob = (window.MWApp && MWApp.getJobCards ? MWApp.getJobCards() : []).find(function(job){
+        return String((job && (job.jobCardId || job.JobCardId)) || "").trim().toUpperCase() === String(bill.jobCardId || "").trim().toUpperCase();
+      }) || null;
+      const job = localJob || await MWApp.lookupJobCardById(bill.jobCardId);
+      if(!job) return;
+      const vehicleInfo = job.vehicleInfo || {};
+      const vehicleNumber = String(vehicleInfo.vehicleNumber || job.vehicleNumber || job.VehicleNumber || "").trim();
+      if(vehicleNumber && !bill.vehicleNumber){
+        bill.vehicleNumber = vehicleNumber;
+      }
+      if(vehicleNumber && bill.vehicleInfo && !bill.vehicleInfo.vehicleNumber){
+        bill.vehicleInfo.vehicleNumber = vehicleNumber;
+      }
+      if(bill.vehicleInfo && !bill.vehicleInfo.customerName){
+        bill.vehicleInfo.customerName = vehicleInfo.customerName || job.customerName || job.CustomerName || bill.vehicleInfo.customerName || "";
+      }
+      if(bill.vehicleInfo && !bill.vehicleInfo.customerContact){
+        bill.vehicleInfo.customerContact = vehicleInfo.customerContact || job.customerContact || job.CustomerContact || bill.vehicleInfo.customerContact || "";
+      }
+    }));
+  }
+
+  billRows = billRows.filter(function(bill){
+    if(viewMode === "received") return bill.paymentReceived;
+    if(viewMode === "pending") return !bill.paymentReceived;
+    return true;
+  });
+  buildVehicleFilterOptions(billRows);
+  updateVehicleFilterSummary();
+  const rows = billRows.filter(function(bill){
+    if(!vehicleFilterState.length) return true;
+    const key = String(bill.vehicleNumber || "").trim().toUpperCase();
+    return vehicleFilterState.indexOf(key) >= 0;
+  });
+  console.info("[MotorWorks] bills after filter:", viewMode, rows.length);
+
+  toggleBtn.textContent = viewMode === "all" ? "Received" : "All";
+
+  if(!rows.length){
+    root.innerHTML = '<div class="empty">No ' + viewMode + ' bills found.</div>';
+    return;
+  }
+
+  let html = '<table class="bill-table"><thead><tr><th>Date</th><th>Bill NO</th><th>Vehicle</th><th>Amount</th><th></th></tr></thead><tbody>';
+
+  rows.forEach(function(bill){
+    const actionLabel = bill.paymentReceived ? "Received" : "View";
+    const rowVehicle = bill.vehicleNumber || (bill.vehicleInfo && bill.vehicleInfo.vehicleNumber) || "-";
+    html += '<tr>' +
+      '<td class="date">' + formatDate(bill.billDate) + '</td>' +
+      '<td class="billno">' + (bill.billNoShort || "-") + '</td>' +
+      '<td class="vehicle">' + rowVehicle + '</td>' +
+      '<td class="amount">₹' + Number(bill.amount || 0).toLocaleString("en-IN") + '</td>' +
+      '<td class="action-cell"><button class="view-btn" type="button" data-bill="' + bill.billNumber + '">' + actionLabel + '</button></td>' +
+      '</tr>';
+  });
+
+  html += '</tbody></table>';
+  root.innerHTML = html;
+
+  root.querySelectorAll(".view-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      viewBill(btn.dataset.bill);
+    });
+  });
+}
+
+document.getElementById("toggleReceived").addEventListener("click", function(){
+  viewMode = viewMode === "all" ? "received" : "all";
+  renderBills();
+});
+document.getElementById("vehicleFilterBtn").addEventListener("click",function(){
+  document.getElementById("vehicleFilterPanel").classList.toggle("open");
+});
+document.getElementById("vehicleFilterInput").addEventListener("input",function(e){
+  renderVehicleFilterList(e.target.value);
+});
+document.addEventListener("click",function(e){
+  const panel = document.getElementById("vehicleFilterPanel");
+  const btn = document.getElementById("vehicleFilterBtn");
+  if(!panel.contains(e.target) && !btn.contains(e.target)){
+    panel.classList.remove("open");
+  }
+});
+loadFilterFromParams();
+updateVehicleFilterSummary();
+
+renderBills();
+</script></body>
+</html>
+
+
+

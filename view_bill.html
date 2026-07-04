@@ -1,0 +1,376 @@
+﻿<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>View Bill</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;min-height:100%;background:#111827;font-family:Arial,sans-serif}
+body{display:flex;justify-content:center;align-items:flex-start;padding-top:10px}
+.phone{position:relative;width:375px;height:667px;background:#fff;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.45)}
+
+.header{position:absolute;left:0;top:0;width:375px;height:67px;background:linear-gradient(135deg,#001b3a,#001026);color:#fff;z-index:10}
+.menu{position:absolute;left:16px;top:20px;color:#fff;font-size:30px;text-decoration:none}
+.title{position:absolute;left:94px;top:20px;width:187px;text-align:center;font-size:19px;font-weight:800}
+.logo{position:absolute;right:14px;top:8px;width:56px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logo span{display:block;font-size:8px;font-weight:500;margin-top:2px}
+.logout{position:absolute;left:14px;top:8px;width:75px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logout span{display:block;font-size:12px;font-weight:500;margin-top:2px}
+
+.content{position:absolute;left:0;top:67px;width:375px;height:500px;background:#fff;overflow:hidden}
+
+.footer{position:absolute;left:0;top:567px;width:375px;height:100px;background:linear-gradient(135deg,#001b3a,#001026);display:flex;z-index:10}
+.nav-item{width:75px;height:100px;color:#fff;text-decoration:none;text-align:center;padding-top:16px;font-size:12px}
+.nav-icon{display:block;font-size:27px;line-height:30px;margin-bottom:6px}
+.nav-item.active{color:#23a734}
+
+.top-fixed{position:absolute;left:0;top:0;width:375px;background:#fff;z-index:5;padding:10px 12px 4px;border-bottom:1px solid #e5e7eb}
+.topbar{display:grid;grid-template-columns:78px 1fr 78px;align-items:center;gap:8px;margin-bottom:8px}
+.bill-title{text-align:center;color:#07152d;font-size:21px;font-weight:900;letter-spacing:.4px;line-height:38px}
+.btn{border:0;border-radius:7px;background:#16842a;color:#fff;font-weight:800;cursor:pointer;height:38px;padding:0 10px;font-size:14px}
+.btn.secondary{background:#0b1730}
+.btn:disabled{background:#9ca3af;color:#eef2f7;cursor:not-allowed;box-shadow:none;opacity:.7}
+.btn.edit-small{display:block;width:82px;height:28px;margin:0 0 0 auto;border-radius:7px;font-size:12px;padding:0;background:#2563eb;box-shadow:0 1px 2px rgba(37,99,235,.25)}
+.btn.payment-small{display:block;width:82px;height:28px;margin:0 0 0 auto;border-radius:7px;font-size:12px;padding:0;background:#991b1b;box-shadow:0 1px 2px rgba(37,99,235,.25)}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12px;line-height:18px}
+.info-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info-item.full{grid-column:2 / span 1}
+.info-label{color:#374151;font-weight:500}
+.info-value{color:#07152d;font-weight:900}
+
+.scroll-area{position:absolute;left:0;right:0;top:125px;bottom:72px;overflow-y:auto;padding:0 12px 8px;background:#fff}
+.bottom-fixed{position:absolute;left:0;bottom:0;width:375px;background:#fff;z-index:5;padding:8px 12px;border-top:1px solid #e5e7eb}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#06152d;color:#fff;text-align:left;padding:8px 6px;position:sticky;top:0;z-index:2}
+td{border:1px solid #d1d5db;padding:8px 6px;color:#07152d}
+td.num,th.num{text-align:center;width:35px}
+td.amount,th.amount{text-align:right;width:88px}
+
+.total-line{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.box{border:1px solid #d1d5db;border-radius:7px;padding:8px;background:#f9fafb}
+.field-label{font-size:11px;color:#6b7280;font-weight:700;margin-bottom:3px}
+.value{font-size:15px;color:#07152d;font-weight:900}
+
+@media(max-width:380px){body{padding-top:0}.phone{transform-origin:top center;transform:scale(calc(100vw / 375))}}
+@media print{
+  body{background:#fff;padding:0}
+  .phone{box-shadow:none}
+  .header,.footer,.btn{display:none!important}
+  .content{top:0;height:auto;position:relative}
+  .top-fixed,.scroll-area,.bottom-fixed{position:relative;top:auto;bottom:auto}
+  .scroll-area{overflow:visible}
+}
+</style>
+</head>
+<body>
+<div class="phone">
+
+<header class="header">
+  <a href="#" class="logout" onclick="logout(); return false;">
+    ⓘ
+    <span>Logout</span>
+</a>
+  <div class="title">MotorWorks</div>
+  <a href="index.html" class="logo">MW<span>MotorWorks</span></a>
+</header>
+
+<main class="content">
+  <section class="top-fixed">
+    <div class="topbar">
+      <button class="btn secondary" type="button" onclick="shareWhatsApp()">WhatsApp</button>
+      <div class="bill-title">BILL</div>
+      <button class="btn" type="button" onclick="window.print()">Print</button>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-item"><span class="info-label">Bill ID:</span> <span class="info-value" id="billId">-</span></div>
+      <div class="info-item"><span class="info-label">Vehicle:</span> <span class="info-value" id="vehicleNumber">-</span></div>
+      <div class="info-item"><span class="info-label">Date:</span> <span class="info-value" id="billDate">-</span></div>
+      <div class="info-item"><span class="info-label">Customer:</span> <span class="info-value" id="customerName">-</span></div>
+      <div class="info-item"><span class="info-label">Contact:</span> <span class="info-value" id="customerContact">-</span></div>
+      <div class="info-grid">
+      <div><button id="editBillBtn" class="btn edit-small" type="button" onclick="goEditBill()">Edit</button></div>
+	  <button id="paymentBillBtn" class="btn payment-small" type="button" onclick="goCollectPayment()">Payment</button></div>
+    </div>
+  </section>
+
+  <section class="scroll-area">
+    <table>
+      <thead>
+        <tr>
+          <th class="num">#</th>
+          <th>Item / Service</th>
+          <th class="amount">Amount</th>
+        </tr>
+      </thead>
+      <tbody id="billRows"></tbody>
+    </table>
+  </section>
+
+  <section class="bottom-fixed">
+    <div class="total-line">
+      <div class="box">
+        <div class="field-label">Items</div>
+        <div class="value" id="itemCount">0</div>
+      </div>
+      <div class="box">
+        <div class="field-label">Total</div>
+<div class="value" id="billTotal">₹0</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <a class="nav-item active" href="index.html"><span class="nav-icon">⌂</span>Home</a>
+  <a class="nav-item" href="create_vehicle_search.html"><span class="nav-icon">⊞</span>Create</a>
+  <a class="nav-item" href="job_cards.html"><span class="nav-icon">▤</span>Jobs</a>
+  <a class="nav-item" href="bills.html"><span class="nav-icon">₹</span>Bills</a>
+  <a class="nav-item" href="dashboard.html"><span class="nav-icon">▥</span>Dashboard</a>
+</footer>
+
+</div>
+
+<script src="mw_local_app.js"></script>
+<script>
+const billNumberParam = new URLSearchParams(window.location.search).get("billNumber") || "";
+let storedBill = null;
+let selectedItems = [];
+let jobCard = null;
+
+function formatMoney(value){
+  const num = Number(value || 0);
+  return "₹" + num.toLocaleString("en-IN");
+}
+
+function shortId(prefix){
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,"0");
+  const day = String(d.getDate()).padStart(2,"0");
+  return prefix + "-" + y + m + day;
+}
+
+function normalizeBill(record){
+  if(window.MWApp && MWApp.normalizeBillRecord){
+    return MWApp.normalizeBillRecord(record);
+  }
+  if(!record || typeof record !== "object") return null;
+  return {
+    billNumber: record.billNumber || record.BillNumber || "",
+    billDate: record.billDate || record.BillDate || "",
+    jobCardId: record.jobCardId || record.JobCardId || "",
+    vehicleNumber: record.vehicleNumber || record.VehicleNumber || "",
+    customerName: record.customerName || record.CustomerName || "",
+    customerContact: record.customerContact || record.CustomerContact || "",
+    amount: record.amount || record.Amount || 0,
+    total: record.total || record.Total || 0,
+    paymentReceived: record.paymentReceived || record.PaymentReceived || false,
+    items: Array.isArray(record.items) ? record.items : [],
+    payments: Array.isArray(record.payments) ? record.payments : [],
+    vehicleInfo: record.vehicleInfo || {
+      vehicleNumber: record.vehicleNumber || record.VehicleNumber || "",
+      customerName: record.customerName || record.CustomerName || "",
+      customerContact: record.customerContact || record.CustomerContact || ""
+    }
+  };
+}
+
+function titleCase(value){
+  return String(value || "")
+    .replace(/_/g, " ")
+    .trim()
+    .toLowerCase()
+    .replace(/\b\w/g, function(ch){ return ch.toUpperCase(); });
+}
+
+function itemLabel(item){
+  const raw = item && (item.label || item.ItemLabel || item.category || item.Category || item.value || item.ItemValue || "");
+  return raw ? titleCase(raw) : "-";
+}
+
+function isMechanicChargeItem(item){
+  const key = String(item && (item.category || item.value || item.label || "")).trim().replace(/\s+/g, "_").toUpperCase();
+  return key === "MECHANIC_CHARGES";
+}
+
+function makeMechanicChargeItem(amount){
+  return {
+    category: "MECHANIC_CHARGES",
+    label: "Mechanic Charges",
+    value: "MECHANIC_CHARGES",
+    amount: amount
+  };
+}
+
+const BILLING_CATEGORY_KEYS = new Set([
+  "SERVICING",
+  "ENGINE",
+  "FUEL_EXHAUST",
+  "COOLING_SYSTEM",
+  "GEARBOX_TRANSMISSION",
+  "CLUTCH",
+  "BRAKES",
+  "STEERING",
+  "SUSPENSION",
+  "WHEELS_TYRES",
+  "AC_HEATING",
+  "ELECTRICAL_BATTERY",
+  "LIGHTS",
+  "BODY_EXTERIOR",
+  "INTERIOR",
+  "GLASS_WIPERS",
+  "DIAGNOSTICS"
+]);
+
+function isRealBillingItem(item){
+  const key = String(item && (item.value || item.category || item.label || "")).trim().replace(/\s+/g, "_").replace(/-+/g, "_").toUpperCase();
+  if(!key) return false;
+  if(key === "MECHANIC_CHARGES") return true;
+  return Array.from(BILLING_CATEGORY_KEYS).some(function(categoryKey){
+    return key.indexOf(categoryKey + "_") === 0;
+  });
+}
+
+function formatDisplayDate(value){
+  if(!value) return "-";
+  const text = String(value).trim();
+  const parsed = new Date(text);
+  if(!Number.isNaN(parsed.getTime())){
+    const day = String(parsed.getDate()).padStart(2, "0");
+    const month = String(parsed.getMonth() + 1).padStart(2, "0");
+    const year = parsed.getFullYear();
+    return day + "-" + month + "-" + year;
+  }
+  if(text.includes("T")){
+    return formatDisplayDate(text.split("T")[0]);
+  }
+  if(text.includes("/")){
+    const bits = text.split("/");
+    if(bits.length === 3){
+      return [String(bits[0]).padStart(2, "0"), String(bits[1]).padStart(2, "0"), bits[2]].join("-");
+    }
+  }
+  return text;
+}
+
+function goEditBill(){
+  const params = new URLSearchParams();
+  const billId = storedBill && (storedBill.billNumber || storedBill.BillNumber) ? (storedBill.billNumber || storedBill.BillNumber) : billNumberParam;
+  if(billId) params.set("billNumber", billId);
+  if(storedBill && (storedBill.jobCardId || storedBill.JobCardId)){
+    params.set("jobCardId", storedBill.jobCardId || storedBill.JobCardId);
+  }
+  window.location.href = "edit_bill.html?" + params.toString();
+}
+
+function goCollectPayment(){
+  const billId = storedBill && (storedBill.billNumber || storedBill.BillNumber) ? (storedBill.billNumber || storedBill.BillNumber) : billNumberParam;
+  if(!billId) return;
+  window.location.href = "collect_payment.html?billNumber=" + encodeURIComponent(billId);
+}
+
+async function loadBill(){
+  if(!storedBill && billNumberParam && window.MWApp && MWApp.lookupBillByNumber){
+    storedBill = await MWApp.lookupBillByNumber(billNumberParam);
+  }
+  storedBill = normalizeBill(storedBill);
+  if(storedBill && storedBill.jobCardId && (!jobCard || !jobCard.jobCardId) && window.MWApp && MWApp.lookupJobCardById){
+    jobCard = await MWApp.lookupJobCardById(storedBill.jobCardId);
+  }
+  jobCard = jobCard && window.MWApp && MWApp.normalizeJobCardRecord ? MWApp.normalizeJobCardRecord(jobCard) : jobCard;
+  selectedItems = Array.isArray(storedBill && storedBill.items) ? storedBill.items.filter(isRealBillingItem) : selectedItems;
+  const bill = storedBill || {
+    billNumber: "",
+    billDate: new Date().toLocaleDateString("en-IN"),
+    items: Array.isArray(selectedItems) ? selectedItems : [],
+    total: (Array.isArray(selectedItems) ? selectedItems : []).reduce(function(sum,item){ return sum + Number(item.amount || 0); }, 0)
+  };
+  const mechanicAmount = Number((bill.mechanicCharges || bill.MechanicCharges || 0));
+  const vehicleInfo = {
+    vehicleNumber: (bill.vehicleInfo && bill.vehicleInfo.vehicleNumber) || bill.vehicleNumber || (jobCard && jobCard.vehicleNumber) || (jobCard && jobCard.vehicleInfo && jobCard.vehicleInfo.vehicleNumber) || "",
+    customerName: (bill.vehicleInfo && bill.vehicleInfo.customerName) || bill.customerName || (jobCard && jobCard.customerName) || (jobCard && jobCard.vehicleInfo && jobCard.vehicleInfo.customerName) || "",
+    customerContact: (bill.vehicleInfo && bill.vehicleInfo.customerContact) || bill.customerContact || (jobCard && jobCard.customerContact) || (jobCard && jobCard.vehicleInfo && jobCard.vehicleInfo.customerContact) || ""
+  };
+  const billId = bill.billNumber || bill.billId || shortId("BILL");
+
+  document.getElementById("billId").textContent = billId;
+  document.getElementById("billDate").textContent = formatDisplayDate(bill.billDate);
+  document.getElementById("vehicleNumber").textContent = vehicleInfo.vehicleNumber || "-";
+  document.getElementById("customerName").textContent = vehicleInfo.customerName || "-";
+  document.getElementById("customerContact").textContent = vehicleInfo.customerContact || "-";
+
+  const tbody = document.getElementById("billRows");
+  tbody.innerHTML = "";
+  const items = Array.isArray(bill.items) ? bill.items.slice().filter(isRealBillingItem) : [];
+  if(mechanicAmount && !items.some(isMechanicChargeItem)){
+    items.push(makeMechanicChargeItem(mechanicAmount));
+  }
+
+  if(items.length === 0){
+    tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">No billing items selected</td></tr>';
+  }else{
+    items.forEach(function(item,index){
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        '<td class="num">'+(index+1)+'</td>' +
+        '<td>'+escapeHtml(itemLabel(item))+'</td>' +
+        '<td class="amount">'+formatMoney(item.amount)+'</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  const total = items.reduce(function(sum,item){ return sum + Number(item.amount || 0); }, 0);
+  document.getElementById("itemCount").textContent = items.length;
+  document.getElementById("billTotal").textContent = formatMoney(total);
+
+  const locked = !!bill.paymentReceived;
+  const editBtn = document.getElementById("editBillBtn");
+  const paymentBtn = document.getElementById("paymentBillBtn");
+  if(editBtn){
+    editBtn.disabled = locked;
+    editBtn.title = locked ? "Bill is locked after payment completion" : "Edit bill";
+  }
+  if(paymentBtn){
+    paymentBtn.disabled = locked;
+    paymentBtn.title = locked ? "Payment already completed" : "Collect payment";
+    paymentBtn.textContent = locked ? "Received" : "Payment";
+  }
+}
+
+function escapeHtml(value){
+  return String(value).replace(/[&<>"']/g,function(ch){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[ch];
+  });
+}
+
+function shareWhatsApp(){
+  const bill = storedBill || {};
+  const vehicleInfo = {
+    vehicleNumber: (bill.vehicleInfo && bill.vehicleInfo.vehicleNumber) || bill.vehicleNumber || (jobCard && jobCard.vehicleNumber) || (jobCard && jobCard.vehicleInfo && jobCard.vehicleInfo.vehicleNumber) || "",
+    customerName: (bill.vehicleInfo && bill.vehicleInfo.customerName) || bill.customerName || (jobCard && jobCard.customerName) || (jobCard && jobCard.vehicleInfo && jobCard.vehicleInfo.customerName) || "",
+    customerContact: (bill.vehicleInfo && bill.vehicleInfo.customerContact) || bill.customerContact || (jobCard && jobCard.customerContact) || (jobCard && jobCard.vehicleInfo && jobCard.vehicleInfo.customerContact) || ""
+  };
+  const items = (Array.isArray(bill.items) ? bill.items : []).map(function(item,i){
+    return (i+1)+". "+itemLabel(item)+" - "+formatMoney(item.amount);
+  }).join("\n");
+
+  const total = (Array.isArray(bill.items) ? bill.items : []).reduce(function(sum,item){ return sum + Number(item.amount || 0); }, 0);
+
+  const message =
+"Bill: " + (bill.billNumber || bill.billId || shortId("BILL")) + "\n" +
+"Date: " + formatDisplayDate(bill.billDate) + "\n\n" +
+"Vehicle: " + (vehicleInfo.vehicleNumber || "-") + "\n" +
+"Customer: " + (vehicleInfo.customerName || "-") + "\n" +
+"Contact: " + (vehicleInfo.customerContact || "-") + "\n\n" +
+"Items:\n" + (items || "No billing items selected") + "\n\n" +
+"Total: " + formatMoney(total);
+
+  window.open("https://wa.me/?text=" + encodeURIComponent(message), "_blank");
+}
+
+loadBill();
+</script></body></html>
+
+
+

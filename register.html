@@ -1,0 +1,219 @@
+﻿<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MotorWorks Register</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;min-height:100%;background:#111827;font-family:Arial,sans-serif}
+body{display:flex;justify-content:center;align-items:flex-start;padding-top:10px}
+.phone{position:relative;width:375px;height:667px;background:#fff;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.45)}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;user-select:none;pointer-events:none}
+.overlay{position:absolute;inset:0;background:rgba(2,12,28,.08)}
+.register-container{position:absolute;top:130px;left:40px;right:40px;bottom:30px;overflow-y:auto;overflow-x:hidden;padding:6px 0 14px;background:transparent;scrollbar-width:none}
+.register-container::-webkit-scrollbar{display:none}
+.page-title{text-align:center;color:#fff;font-size:24px;font-weight:900;line-height:28px;margin:0 0 4px;text-shadow:0 3px 12px rgba(0,0,0,.65)}
+.page-subtitle{text-align:center;color:#e8edf5;font-size:12px;font-weight:700;margin:0 0 16px;text-shadow:0 2px 8px rgba(0,0,0,.65)}
+.form-field{width:100%;height:40px;border:1px solid rgba(255,255,255,.72);border-radius:12px;outline:none;background:rgba(255,255,255,.96);color:#07152d;font-size:14px;font-weight:700;padding:0 14px;margin-bottom:5px;box-shadow:0 8px 18px rgba(0,0,0,.22)}
+.form-field::placeholder{color:#64748b;font-weight:700}
+.form-field:focus{border-color:#1f6feb;box-shadow:0 0 0 2px rgba(31,111,235,.20),0 8px 18px rgba(0,0,0,.22)}
+textarea.form-field{height:60px;padding-top:5px;resize:none;line-height:20px}
+.register-btn{width:100%;height:48px;border:0;border-radius:12px;background:linear-gradient(135deg,#001b3a,#0b66ff);color:#fff;font-size:17px;font-weight:900;cursor:pointer;margin-top:4px;box-shadow:0 10px 20px rgba(0,27,58,.38)}
+.login-row{margin:14px 0 0;text-align:center;color:#fff;font-size:13px;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.login-row a{color:#4ea1ff;font-weight:900;text-decoration:none;margin-left:4px}
+.message{display:none;margin:0 0 10px;padding:8px 10px;border-radius:9px;font-size:12px;font-weight:800}
+.message.error{display:block;background:rgba(254,226,226,.95);color:#991b1b}
+.message.success{display:block;background:rgba(220,252,231,.95);color:#166534}
+@media(max-width:380px){body{padding-top:0}.phone{transform-origin:top center;transform:scale(calc(100vw / 375))}}
+</style>
+</head>
+<body>
+<div class="phone">
+<img class="bg" src="images/Register_cards.png" alt="MotorWorks Register Background">
+<div class="overlay"></div>
+<main class="register-container">
+
+
+<div id="message" class="message"></div>
+<input id="garageName" class="form-field" type="text" placeholder="Garage Name">
+<input id="mechanicName" class="form-field" type="text" placeholder="Mechanic Name">
+<textarea id="address" class="form-field" placeholder="Address"></textarea>
+<input id="contact" class="form-field" type="tel" placeholder="Contact">
+<input id="email" class="form-field" type="email" placeholder="Email ID">
+<input id="gstNumber" class="form-field" type="text" placeholder="GST / Tax Number">
+<input id="password" class="form-field" type="password" placeholder="Password">
+<input id="confirmPassword" class="form-field" type="password" placeholder="Confirm Password">
+<button class="register-btn" type="button" onclick="registerGarage()">Register</button>
+<div class="login-row">Already have an account?<a href="login.html">Login</a></div>
+</main>
+</div>
+<script src="mw_local_app.js"></script>
+<script>
+const preserveSpaceFields = new Set(["garageName", "mechanicName", "address"]);
+let registering = false;
+
+function getValue(id){
+  const raw = document.getElementById(id).value;
+  if(preserveSpaceFields.has(id)){
+    return raw.toUpperCase();
+  }
+  if(id === "password" || id === "confirmPassword"){
+    return raw;
+  }
+  return raw.trim().toUpperCase();
+}
+
+function showMessage(text,type){
+  const m = document.getElementById("message");
+  m.textContent = text;
+  m.className = "message " + type;
+}
+
+function resetRegisterForm(){
+  document.getElementById("garageName").value = "";
+  document.getElementById("mechanicName").value = "";
+  document.getElementById("address").value = "";
+  document.getElementById("contact").value = "";
+  document.getElementById("email").value = "";
+  document.getElementById("gstNumber").value = "";
+  document.getElementById("password").value = "";
+  document.getElementById("confirmPassword").value = "";
+}
+
+async function registerGarage(){
+  if(registering) return;
+  registering = true;
+  const registerBtn = document.querySelector(".register-btn");
+  if(registerBtn) registerBtn.disabled = true;
+  try{
+    const garage = {
+      garageId: "GAR-" + String(Date.now()).slice(-6),
+      garageName: getValue("garageName"),
+      mechanicName: getValue("mechanicName"),
+      address: getValue("address"),
+      contact: getValue("contact"),
+      email: getValue("email"),
+      gstNumber: getValue("gstNumber"),
+      password: getValue("password")
+    };
+
+    if(!garage.garageName){
+      showMessage("Garage Name is required.","error");
+      document.getElementById("garageName").focus();
+      registering = false;
+      if(registerBtn) registerBtn.disabled = false;
+      return;
+    }
+
+    if(!garage.contact){
+      showMessage("Contact is required.","error");
+      document.getElementById("contact").focus();
+      registering = false;
+      if(registerBtn) registerBtn.disabled = false;
+      return;
+    }
+
+    if(!garage.email){
+      showMessage("Email ID is required.","error");
+      document.getElementById("email").focus();
+      registering = false;
+      if(registerBtn) registerBtn.disabled = false;
+      return;
+    }
+
+    if(!garage.password){
+      showMessage("Password is required.","error");
+      document.getElementById("password").focus();
+      registering = false;
+      if(registerBtn) registerBtn.disabled = false;
+      return;
+    }
+
+    if(!getValue("confirmPassword")){
+      showMessage("Confirm Password is required.","error");
+      document.getElementById("confirmPassword").focus();
+      registering = false;
+      if(registerBtn) registerBtn.disabled = false;
+      return;
+    }
+
+    if(garage.password !== getValue("confirmPassword")){
+      showMessage("Password and Confirm Password do not match.","error");
+      document.getElementById("confirmPassword").focus();
+      registering = false;
+      if(registerBtn) registerBtn.disabled = false;
+      return;
+    }
+
+    let existingByEmail = null;
+    let existingByContact = null;
+    if(window.MWApp && MWApp.lookupUserByLoginId){
+      existingByEmail = await MWApp.lookupUserByLoginId(garage.email);
+      existingByContact = await MWApp.lookupUserByLoginId(garage.contact);
+    }else if(window.MWApp && MWApp.findUserByLoginId){
+      existingByEmail = MWApp.findUserByLoginId(garage.email);
+      existingByContact = MWApp.findUserByLoginId(garage.contact);
+    }
+    if(existingByEmail || existingByContact){
+      showMessage("Email ID or contact already exists. Please login instead.","error");
+      document.getElementById(existingByEmail ? "email" : "contact").focus();
+      registering = false;
+      if(registerBtn) registerBtn.disabled = false;
+      return;
+    }
+
+    localStorage.setItem("mw_logged_in", "YES");
+    localStorage.setItem("mw_login_id", garage.email || garage.contact);
+    localStorage.setItem("mw_current_garage_id", garage.garageId);
+    if(window.MWApp && MWApp.saveUser){
+      MWApp.saveUser({
+        userId: garage.garageId,
+        garageName: garage.garageName,
+        mechanicName: garage.mechanicName,
+        address: garage.address,
+        contact: garage.contact,
+        email: garage.email,
+        gstNumber: garage.gstNumber,
+        passwordHash: garage.password
+      });
+      if(MWApp.setCurrentGarageId){
+        MWApp.setCurrentGarageId(garage.garageId);
+      }
+    }else if(window.MWApp && MWApp.syncToSheet){
+      MWApp.syncToSheet("saveUser", {
+        userId: garage.garageId,
+        garageName: garage.garageName,
+        mechanicName: garage.mechanicName,
+        address: garage.address,
+        contact: garage.contact,
+        email: garage.email,
+        gstNumber: garage.gstNumber,
+        passwordHash: garage.password
+      });
+    }
+
+    resetRegisterForm();
+    showMessage("Garage registered successfully.","success");
+
+    setTimeout(() => window.location.href = "index.html", 500);
+  }catch(error){
+    console.error("[MotorWorks] registration failed:", error);
+    showMessage("Registration failed. Please try again.","error");
+    registering = false;
+    if(registerBtn) registerBtn.disabled = false;
+  }
+}
+
+document.querySelectorAll(".form-field").forEach((f,i,all) =>
+  f.addEventListener("keydown", e => {
+    if(e.key === "Enter" && f.tagName !== "TEXTAREA"){
+      e.preventDefault();
+
+      if(i < all.length - 1){
+        all[i + 1].focus();
+      }else{
+        registerGarage();
+      }
+    }
+  })
+);</script></body>
+</html>

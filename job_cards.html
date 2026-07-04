@@ -1,0 +1,264 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Job Cards</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;min-height:100%;background:#111827;font-family:Arial,sans-serif}
+body{display:flex;justify-content:center;align-items:flex-start;padding-top:10px}
+.phone{position:relative;width:375px;height:667px;background:#fff;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.45)}
+.header{position:absolute;left:0;top:0;width:375px;height:67px;background:linear-gradient(135deg,#001b3a,#001026);color:#fff;z-index:20}
+.menu{position:absolute;left:16px;top:18px;color:#fff;font-size:30px;text-decoration:none}
+.title{position:absolute;left:94px;top:20px;width:187px;text-align:center;font-size:19px;font-weight:800}
+.logo{position:absolute;right:14px;top:8px;width:56px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logo span{display:block;font-size:8px;font-weight:500;margin-top:2px}
+.logout{position:absolute;left:14px;top:8px;width:75px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logout span{display:block;font-size:12px;font-weight:500;margin-top:2px}
+.content{position:absolute;left:0;top:67px;width:375px;height:500px;background:#fff;overflow:hidden}
+.footer{position:absolute;left:0;top:567px;width:375px;height:100px;background:linear-gradient(135deg,#001b3a,#001026);display:flex;z-index:20}
+.nav-item{width:75px;height:100px;color:#fff;text-decoration:none;text-align:center;padding-top:16px;font-size:12px}
+.nav-icon{display:block;font-size:27px;line-height:30px;margin-bottom:6px}
+.nav-item.active{color:#23a734}
+.page-head{position:absolute;left:0;top:0;width:375px;height:50px;background:#fff;border-bottom:1px solid #e5e7eb;padding:10px 12px;z-index:5}
+.page-title{font-size:24px;color:#07152d;font-weight:900;line-height:30px}
+.top-actions{position:absolute;right:12px;top:8px;display:flex;gap:8px}
+.action-btn{height:34px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#07152d;font-weight:900;font-size:12px;padding:0 12px;cursor:pointer}
+.action-btn.primary{border:0;background:#1f6feb;color:#fff}
+.search-strip{position:absolute;left:0;top:50px;width:375px;height:44px;background:#fff;border-bottom:1px solid #e5e7eb;padding:6px 12px;z-index:6;display:flex;align-items:center;gap:8px}
+.filter-btn{height:30px;border:1px solid #cbd5e1;border-radius:8px;background:#0b1730;color:#fff;font-weight:800;font-size:12px;padding:0 10px;cursor:pointer;white-space:nowrap}
+.filter-summary{flex:1;min-width:0;height:30px;border:1px solid #d1d5db;border-radius:8px;background:#f8fafc;color:#07152d;font-size:11px;font-weight:700;display:flex;align-items:center;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filter-panel{position:absolute;left:12px;right:12px;top:40px;max-height:220px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 10px 20px rgba(0,0,0,.12);display:none;z-index:15;overflow:hidden}
+.filter-panel.open{display:block}
+.filter-panel-head{padding:8px 8px 6px;border-bottom:1px solid #e5e7eb}
+.filter-search{width:100%;height:30px;border:1px solid #cbd5e1;border-radius:7px;padding:0 8px;font-size:12px;outline:none}
+.filter-list{max-height:170px;overflow-y:auto;padding:6px 0}
+.filter-item{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:12px;color:#07152d}
+.filter-item input{width:auto;height:auto}
+.filter-empty{padding:10px;color:#64748b;font-size:12px;font-weight:700;text-align:center}
+.table-scroll{position:absolute;left:0;right:0;top:94px;bottom:0;overflow-y:auto;background:#fff;padding:7px}
+.job-table{width:100%;border-collapse:collapse;font-size:10.5px;color:#07152d}
+.job-table th{background:#f8fafc;color:#07152d;font-weight:800;text-align:center;border:1px solid #111827;padding:4px 3px;position:sticky;top:0;z-index:2}
+.job-table td{border:1px solid #111827;padding:4px 4px;height:30px;vertical-align:middle}
+.job-table td.date,.job-table td.jobno,.job-table td.rows{text-align:center;white-space:nowrap}
+.job-table td.vehicle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job-table td.action-cell{width:62px;text-align:center}
+.view-btn{width:54px;height:24px;border:2px solid #0b1730;border-radius:4px;background:#e5e7eb;color:#07152d;font-size:12px;font-weight:800;cursor:pointer}
+.empty{background:#fff;border:1px dashed #cbd5e1;border-radius:8px;color:#64748b;text-align:center;padding:24px 12px;font-size:14px;font-weight:700}
+@media(max-width:380px){body{padding-top:0}.phone{transform-origin:top center;transform:scale(calc(100vw / 375))}}
+</style>
+</head>
+<body>
+<div class="phone">
+<header class="header">
+  <a href="#" class="logout" onclick="logout(); return false;">
+    ⓘ
+    <span>Logout</span>
+</a>
+  <div class="title">MotorWorks</div>
+  <a href="index.html" class="logo">MW<span>MotorWorks</span></a>
+</header>
+<main class="content">
+<section class="page-head"><div class="page-title">Job Cards</div><div class="top-actions"><button class="action-btn" id="toggleCompleted" type="button">Completed</button><button class="action-btn primary" type="button" onclick="window.location.href='create_vehicle_search.html'">+ New</button></div></section>
+<section class="search-strip">
+  <button class="filter-btn" id="vehicleFilterBtn" type="button">Vehicle Filter</button>
+  <div class="filter-summary" id="vehicleFilterSummary">All vehicles</div>
+  <div class="filter-panel" id="vehicleFilterPanel">
+    <div class="filter-panel-head">
+      <input id="vehicleFilterInput" class="filter-search" type="text" placeholder="Search vehicle number">
+    </div>
+    <div class="filter-list" id="vehicleFilterList"></div>
+  </div>
+</section>
+<section class="table-scroll" id="jobList"></section>
+</main>
+<footer class="footer">
+  <a class="nav-item active" href="index.html"><span class="nav-icon">⌂</span>Home</a>
+  <a class="nav-item" href="create_vehicle_search.html"><span class="nav-icon">⊞</span>Create</a>
+  <a class="nav-item" href="job_cards.html"><span class="nav-icon">▤</span>Jobs</a>
+  <a class="nav-item" href="bills.html"><span class="nav-icon">₹</span>Bills</a>
+  <a class="nav-item" href="dashboard.html"><span class="nav-icon">▥</span>Dashboard</a>
+</footer>
+</div>
+<script src="mw_local_app.js"></script>
+<script>
+let viewMode="all";
+let vehicleFilterState = [];
+let vehicleIndex = [];
+let jobRows = [];
+function normalizeJobCard(job){
+  job = job || {};
+  const normalized = window.MWApp && MWApp.normalizeJobCardRecord ? MWApp.normalizeJobCardRecord(job) : null;
+  const source = normalized || job;
+  const v = source.vehicleInfo || {};
+  const fullJobId = source.jobCardId || source.JobCardId || job.jobCardId || job.JobCardId || ("JC-" + new Date().toISOString().slice(0,10).replaceAll("-","") + "-" + String(Date.now()).slice(-4));
+  const parsedBillGenerated = window.MWApp && MWApp.parseBool ? MWApp.parseBool(source.billGenerated || source.BillGenerated) : ["TRUE","YES","Y","1"].includes(String(source.billGenerated || source.BillGenerated || "").trim().toUpperCase());
+  const services = Array.isArray(source.services) ? source.services : (Array.isArray(job.services) ? job.services : []);
+  const vehicleNumber = String(v.vehicleNumber || source.vehicleNumber || source.VehicleNumber || job.vehicleNumber || job.VehicleNumber || "").trim();
+  return {
+    jobCardId: fullJobId,
+    jobNoShort: source.jobNoShort || String(fullJobId).split("-").pop(),
+    jobDate: source.jobDate || source.JobDate || new Date().toLocaleDateString("en-IN"),
+    vehicleNumber: vehicleNumber,
+    vehicleInfo: {
+      vehicleNumber: vehicleNumber,
+      customerName: v.customerName || source.customerName || source.CustomerName || job.customerName || job.CustomerName || "",
+      customerContact: v.customerContact || source.customerContact || source.CustomerContact || job.customerContact || job.CustomerContact || ""
+    },
+    services: services,
+    estimatedExpense: Number(source.estimatedExpense || source.EstimatedExpense || 0),
+    billGenerated: parsedBillGenerated,
+    billNumber: source.billNumber || source.BillNumber || ""
+  };
+}
+async function seedJobCards(){
+  const remote = window.MWApp&&MWApp.fetchSheetList ? await MWApp.fetchSheetList("listJobCards",{garageId:MWApp.getCurrentGarageId&&MWApp.getCurrentGarageId()||"",loginId:MWApp.getLoginId&&MWApp.getLoginId()||""}) : [];
+  const local = window.MWApp&&MWApp.getJobCards ? MWApp.getJobCards() : [];
+  const merged = [];
+  const seen = new Map();
+  [Array.isArray(remote)?remote:[], Array.isArray(local)?local:[]].forEach(function(list){
+    list.forEach(function(item){
+      const normalized = normalizeJobCard(item);
+      if(!normalized.jobCardId) return;
+      seen.set(normalized.jobCardId, Object.assign({}, seen.get(normalized.jobCardId) || {}, normalized));
+    });
+  });
+  seen.forEach(function(value){ merged.push(value); });
+  return merged;
+}
+function formatDate(d){return d?String(d).replaceAll("/","-"):"-";}
+function formatJobDate(value){
+  if(!value) return "-";
+  const text = String(value).trim();
+  const parsed = new Date(text);
+  if(!Number.isNaN(parsed.getTime())){
+    const day = String(parsed.getDate()).padStart(2, "0");
+    const month = String(parsed.getMonth() + 1).padStart(2, "0");
+    const year = parsed.getFullYear();
+    return day + "-" + month + "-" + year;
+  }
+  if(text.includes("T")){
+    return formatJobDate(text.split("T")[0]);
+  }
+  if(text.includes("/")){
+    const bits = text.split("/");
+    if(bits.length === 3){
+      return [String(bits[0]).padStart(2, "0"), String(bits[1]).padStart(2, "0"), bits[2]].join("-");
+    }
+  }
+  return text;
+}
+function viewJobCard(jobCardId){
+  window.location.href="view_jobcard.html?jobCardId="+encodeURIComponent(jobCardId);
+}
+function buildVehicleFilterOptions(rows){
+  const map = new Map();
+  rows.forEach(function(job){
+    const v = job.vehicleInfo || {};
+    const number = (v.vehicleNumber || job.vehicleNumber || "").trim();
+    if(!number) return;
+    const key = number.toUpperCase();
+    if(!map.has(key)){
+      map.set(key, number);
+    }
+  });
+  vehicleIndex = Array.from(map.entries()).map(function(entry){ return {key: entry[0], label: entry[1]}; }).sort(function(a,b){ return a.label.localeCompare(b.label); });
+  renderVehicleFilterList(document.getElementById("vehicleFilterInput").value || "");
+}
+function renderVehicleFilterList(term){
+  const root = document.getElementById("vehicleFilterList");
+  const needle = String(term || "").trim().toUpperCase();
+  const rows = vehicleIndex.filter(function(item){
+    return !needle || item.key.indexOf(needle) >= 0 || item.label.toUpperCase().indexOf(needle) >= 0;
+  });
+  if(!rows.length){
+    root.innerHTML = '<div class="filter-empty">No vehicles found</div>';
+    return;
+  }
+  root.innerHTML = rows.map(function(item){
+    const checked = vehicleFilterState.indexOf(item.key) >= 0 ? "checked" : "";
+    return '<label class="filter-item"><input type="checkbox" data-vehicle="' + item.key + '" ' + checked + '> <span>' + item.label + '</span></label>';
+  }).join("");
+  root.querySelectorAll('input[type="checkbox"]').forEach(function(el){
+    el.addEventListener("change", function(){
+      const key = el.getAttribute("data-vehicle");
+      if(el.checked){
+        if(vehicleFilterState.indexOf(key) < 0) vehicleFilterState.push(key);
+      }else{
+        vehicleFilterState = vehicleFilterState.filter(function(item){ return item !== key; });
+      }
+      updateVehicleFilterSummary();
+      renderJobs();
+    });
+  });
+}
+function updateVehicleFilterSummary(){
+  const summary = document.getElementById("vehicleFilterSummary");
+  if(!vehicleFilterState.length){
+    summary.textContent = "All vehicles";
+    return;
+  }
+  const labels = vehicleIndex.filter(function(item){ return vehicleFilterState.indexOf(item.key) >= 0; }).map(function(item){ return item.label; });
+  summary.textContent = labels.join(", ");
+}
+function loadFilterFromParams(){
+  const params = new URLSearchParams(window.location.search);
+  const raw = params.get("vehicleNumber") || params.get("vehicleNumbers") || "";
+  if(!raw) return;
+  raw.split(",").forEach(function(value){
+    const key = value.trim().toUpperCase();
+    if(key && vehicleFilterState.indexOf(key) < 0) vehicleFilterState.push(key);
+  });
+}
+async function renderJobs(){
+  const root=document.getElementById("jobList");
+  const toggleBtn=document.getElementById("toggleCompleted");
+  const fetched = await seedJobCards();
+  console.info("[MotorWorks] job cards fetched:", fetched.length, fetched);
+  jobRows = fetched.map(normalizeJobCard).filter(function(job){
+    if(viewMode === "completed") return !!job.billGenerated;
+    if(viewMode === "active") return !job.billGenerated;
+    return true;
+  });
+  buildVehicleFilterOptions(jobRows);
+  updateVehicleFilterSummary();
+  const rows = jobRows.filter(function(job){
+    if(!vehicleFilterState.length) return true;
+    const v = job.vehicleInfo || {};
+    const key = String(v.vehicleNumber || job.vehicleNumber || "").trim().toUpperCase();
+    return vehicleFilterState.indexOf(key) >= 0;
+  });
+  console.info("[MotorWorks] job cards after filter:", viewMode, rows.length);
+  toggleBtn.textContent=viewMode==="all"?"Completed":"All";
+  if(!rows.length){root.innerHTML='<div class="empty">No '+viewMode+' job cards found.</div>';return;}
+  let html='<table class="job-table"><thead><tr><th>Date</th><th>Job No</th><th>Vehicle</th><th>Rows</th><th></th></tr></thead><tbody>';
+  rows.forEach(job=>{const v=job.vehicleInfo||{};const services=job.services||[];html+='<tr><td class="date">'+formatJobDate(job.jobDate)+'</td><td class="jobno">'+(job.jobNoShort||"-")+'</td><td class="vehicle">'+(job.vehicleNumber||v.vehicleNumber||"-")+'</td><td class="rows">'+services.length+'</td><td class="action-cell"><button class="view-btn" type="button" data-job="'+job.jobCardId+'">View</button></td></tr>';});
+  html+='</tbody></table>'; root.innerHTML=html;
+  root.querySelectorAll(".view-btn").forEach(btn=>btn.addEventListener("click",()=>viewJobCard(btn.dataset.job)));
+}
+document.getElementById("toggleCompleted").addEventListener("click",()=>{
+  viewMode=viewMode==="all"?"completed":"all";
+  renderJobs();
+});
+document.getElementById("vehicleFilterBtn").addEventListener("click",function(){
+  document.getElementById("vehicleFilterPanel").classList.toggle("open");
+});
+document.getElementById("vehicleFilterInput").addEventListener("input",function(e){
+  renderVehicleFilterList(e.target.value);
+});
+document.addEventListener("click",function(e){
+  const panel = document.getElementById("vehicleFilterPanel");
+  const btn = document.getElementById("vehicleFilterBtn");
+  if(!panel.contains(e.target) && !btn.contains(e.target)){
+    panel.classList.remove("open");
+  }
+});
+loadFilterFromParams();
+updateVehicleFilterSummary();
+renderJobs();
+</script></body>
+</html>
+
+
+

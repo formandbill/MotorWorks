@@ -1,0 +1,81 @@
+﻿<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Vehicle Information</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;width:100%;min-height:100%;background:#111827;font-family:Arial,sans-serif}
+body{display:flex;justify-content:center;align-items:flex-start;padding-top:10px}
+.phone{position:relative;width:375px;height:667px;background:#fff;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.45)}
+.header{position:absolute;left:0;top:0;width:375px;height:67px;background:linear-gradient(135deg,#001b3a,#001026);color:#fff;z-index:20}
+.menu{position:absolute;left:16px;top:18px;color:#fff;font-size:30px;text-decoration:none}
+.title{position:absolute;left:94px;top:20px;width:187px;text-align:center;font-size:19px;font-weight:800}
+.logo{position:absolute;right:14px;top:8px;width:56px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logo span{display:block;font-size:8px;font-weight:500;margin-top:2px}
+.logout{position:absolute;left:14px;top:8px;width:75px;height:50px;border:1px solid rgba(255,255,255,.7);border-radius:7px;text-align:center;color:#fff;text-decoration:none;padding-top:5px;font-weight:800;font-size:24px;line-height:21px}
+.logout span{display:block;font-size:12px;font-weight:500;margin-top:2px}
+.footer{position:absolute;left:0;top:567px;width:375px;height:100px;background:linear-gradient(135deg,#001b3a,#001026);display:flex;z-index:20}
+.nav-item{width:75px;height:100px;color:#fff;text-decoration:none;text-align:center;padding-top:16px;font-size:12px}
+.nav-icon{display:block;font-size:27px;line-height:30px;margin-bottom:6px}
+.nav-item.active{color:#23a734}
+.btn{border:0;border-radius:7px;background:#16842a;color:#fff;font-weight:800;cursor:pointer;height:38px;padding:0 10px;font-size:14px}
+.btn.secondary{background:#0b1730}.btn.blue{background:#2563eb}.btn.danger{background:#dc2626}
+@media(max-width:380px){body{padding-top:0}.phone{transform-origin:top center;transform:scale(calc(100vw / 375))}}
+
+.content{position:absolute;left:0;top:67px;width:375px;height:500px;background:#fff;overflow-y:auto;padding:10px 16px 12px}
+.topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.back{color:#16842a;font-size:13px;font-weight:800;text-decoration:none}
+.page-heading{margin:3px 0 2px;text-align:center;color:#06152f;font-size:21px;font-weight:900;letter-spacing:.2px}
+.subtitle{margin:0 0 10px;text-align:center;color:#4b5563;font-size:12px}
+.form-group{margin-bottom:9px}label{display:block;margin-bottom:4px;color:#07152d;font-size:12px;font-weight:800}
+.required{color:#dc2626}input{width:100%;height:39px;border:1px solid #c8cdd6;border-radius:7px;outline:none;padding:0 10px;font-size:14px;color:#07152d;background:#fff}
+input:focus{border-color:#16842a;box-shadow:0 0 0 2px rgba(22,132,42,.12)}.hint{font-size:10px;color:#6b7280;margin-top:3px}
+.choice-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}.choice-label{color:#07152d;font-size:12px;font-weight:800;width:170px}
+.choice-buttons{display:flex;gap:7px}.choice{width:62px;height:32px;border:1px solid #c8cdd6;border-radius:7px;background:#fff;color:#07152d;font-size:12px;font-weight:800;cursor:pointer}
+.choice.active{background:#16842a;color:#fff;border-color:#16842a}.save-next{width:100%;height:39px;border:0;border-radius:7px;background:linear-gradient(135deg,#16842a,#0c6d1b);color:#fff;font-size:16px;font-weight:900;cursor:pointer;margin-top:3px}
+.message{display:none;margin-top:7px;padding:7px;border-radius:6px;font-size:11px;font-weight:800}.message.error{display:block;background:#fee2e2;color:#991b1b}.message.success{display:block;background:#dcfce7;color:#166534}
+</style></head><body><div class="phone">
+<header class="header">
+  <a href="#" class="logout" onclick="logout(); return false;">
+    ⓘ
+    <span>Logout</span>
+</a>
+  <div class="title">MotorWorks</div>
+  <a href="index.html" class="logo">MW<span>MotorWorks</span></a>
+</header>
+
+<main class="content">
+<div class="topline"><a class="back" href="create_vehicle_search.html">← BACK</a></div>
+  <h1 class="page-heading">VEHICLE INFORMATION</h1><p class="subtitle">Add or update vehicle details</p>
+  <div class="form-group"><label for="vehicleNumber">Vehicle Number <span class="required">*</span></label><input id="vehicleNumber" type="text" placeholder="VEHICLE NUMBER"></div>
+  <div class="form-group"><label for="customerName">Customer Name</label><input id="customerName" type="text" placeholder="Enter customer name"></div>
+  <div class="form-group"><label for="customerContact">Customer Contact <span class="required">*</span></label><input id="customerContact" type="tel" placeholder="Enter contact number"><div class="hint">Mandatory for new vehicle entry</div></div>
+  <div class="choice-row"><div class="choice-label">Tyre Need Replacement?</div><div class="choice-buttons"><button type="button" id="tyreYES" class="choice">YES</button><button type="button" id="tyreNO" class="choice active">NO</button></div></div>
+  <div class="choice-row"><div class="choice-label">Insurance?</div><div class="choice-buttons"><button type="button" id="insuranceYES" class="choice">YES</button><button type="button" id="insuranceNO" class="choice active">NO</button></div></div>
+  <div class="form-group"><label for="lastServiceDate">Last Service Date</label><input id="lastServiceDate" type="date"></div>
+  <div class="form-group"><label for="pendingBill">Pending Bill Amount</label><input id="pendingBill" type="number" placeholder="Enter amount"></div>
+  <button class="save-next" type="button" id="saveNext">SAVE & NEXT </button><div id="message" class="message"></div>
+</main>
+<footer class="footer">
+  <a class="nav-item active" href="index.html"><span class="nav-icon">⌂</span>Home</a>
+  <a class="nav-item" href="create_vehicle_search.html"><span class="nav-icon">⊞</span>Create</a>
+  <a class="nav-item" href="job_cards.html"><span class="nav-icon">▤</span>Jobs</a>
+  <a class="nav-item" href="bills.html"><span class="nav-icon">₹</span>Bills</a>
+  <a class="nav-item" href="dashboard.html"><span class="nav-icon">▥</span>Dashboard</a>
+</footer>
+</div>
+<script src="mw_local_app.js">
+</script>
+<script>
+const savedVehicleDatabase={};
+const state={tyreNeedReplacement:"NO",insurance:"NO"};
+function normalizeVehicleNumber(value){return String(value||"").replace(/\s+/g,"").toUpperCase();}
+function showMessage(text,type){const m=document.getElementById("message");m.textContent=text;m.className="message "+type;}
+function setChoice(field,value){state[field]=value;if(field==="tyreNeedReplacement"){document.getElementById("tyreYES").classList.toggle("active",value==="YES");document.getElementById("tyreNO").classList.toggle("active",value==="NO");}if(field==="insurance"){document.getElementById("insuranceYES").classList.toggle("active",value==="YES");document.getElementById("insuranceNO").classList.toggle("active",value==="NO");}}
+document.getElementById("tyreYES").addEventListener("click",()=>setChoice("tyreNeedReplacement","YES"));document.getElementById("tyreNO").addEventListener("click",()=>setChoice("tyreNeedReplacement","NO"));document.getElementById("insuranceYES").addEventListener("click",()=>setChoice("insurance","YES"));document.getElementById("insuranceNO").addEventListener("click",()=>setChoice("insurance","NO"));
+const searchedVehicle = new URLSearchParams(window.location.search).get("vehicleNumber") || "";
+async function loadVehicleInfo(){const searched=searchedVehicle||"";let saved=window.MWApp&&MWApp.lookupVehicleByNumber?await MWApp.lookupVehicleByNumber(searched):null;const existing=saved||savedVehicleDatabase[normalizeVehicleNumber(searched)];if(existing){document.getElementById("vehicleNumber").value=existing.vehicleNumber||existing.VehicleNumber||searched;document.getElementById("customerName").value=existing.customerName||existing.CustomerName||"";document.getElementById("customerContact").value=existing.customerContact||existing.CustomerContact||"";document.getElementById("lastServiceDate").value=existing.lastServiceDate||existing.LastServiceDate||"";document.getElementById("pendingBill").value=existing.pendingBill||existing.PendingBill||"";setChoice("tyreNeedReplacement",existing.tyreNeedReplacement||existing.TyreNeedReplacement||"NO");setChoice("insurance",existing.insurance||existing.Insurance||"NO");if(existing.garageId&&window.MWApp&&MWApp.setCurrentGarageId){MWApp.setCurrentGarageId(existing.garageId||existing.GarageId);}showMessage("Existing vehicle loaded. You can edit the information.","success");}else{document.getElementById("vehicleNumber").value=searched;setChoice("tyreNeedReplacement","NO");setChoice("insurance","NO");}}
+function saveAndNext(){const vehicleNumber=document.getElementById("vehicleNumber").value.trim().toUpperCase();const customerContact=document.getElementById("customerContact").value.trim();if(!vehicleNumber){showMessage("Vehicle number is required.","error");document.getElementById("vehicleNumber").focus();return;}if(!customerContact){showMessage("Customer contact is mandatory.","error");document.getElementById("customerContact").focus();return;}const vehicleInfo={vehicleNumber,customerName:document.getElementById("customerName").value.toUpperCase(),customerContact,tyreNeedReplacement:state.tyreNeedReplacement||"NO",insurance:state.insurance||"NO",lastServiceDate:document.getElementById("lastServiceDate").value,pendingBill:document.getElementById("pendingBill").value.trim()};if(window.MWApp){MWApp.saveVehicle(vehicleInfo);}window.location.href="create_service_selection.html?vehicleNumber="+encodeURIComponent(vehicleNumber)+"&customerName="+encodeURIComponent(vehicleInfo.customerName||"")+"&customerContact="+encodeURIComponent(vehicleInfo.customerContact||"")+"&lastServiceDate="+encodeURIComponent(vehicleInfo.lastServiceDate||"")+"&pendingBill="+encodeURIComponent(vehicleInfo.pendingBill||"")+"&tyreNeedReplacement="+encodeURIComponent(vehicleInfo.tyreNeedReplacement||"NO")+"&insurance="+encodeURIComponent(vehicleInfo.insurance||"NO");}
+document.getElementById("saveNext").addEventListener("click",saveAndNext);loadVehicleInfo();
+</script></body></html>
+
+
+
